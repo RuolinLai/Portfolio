@@ -731,6 +731,7 @@ body.lit .page {
    ========================================================= */
 .projects-page {
   background: #111;
+  overflow-x: hidden;
 }
 
 .pp-main {
@@ -856,12 +857,14 @@ body.lit .page {
 
 /* ---------- laptop ---------- */
 .device.laptop {
-  /* as big as possible, but the whole laptop still fits on one screen */
-  width: min(100%, 1160px, calc((100vh - 150px) * 1.55));
+  /* as wide as possible, but never taller than the window (below the nav bar),
+     so the whole laptop always fits on one screen, even on a laptop */
+  width: min(92vw, 1500px, calc(160vh - 220px));
+  flex-shrink: 0;
 }
 
 .laptop .bezel {
-  padding: 16px 16px 20px;
+  padding: 12px 12px 14px;
   border-radius: 14px 14px 0 0;
 }
 
@@ -947,7 +950,7 @@ body.lit .page {
 .laptop .base {
   position: relative;
   height: 14px;
-  margin: 0 -7%;
+  margin: 0 -3%;
   background: linear-gradient(#2e2e2e, #161616);
   border-radius: 0 0 14px 14px;
 }
@@ -966,8 +969,9 @@ body.lit .page {
 
 /* ---------- phone ---------- */
 .device.phone {
-  /* shrink on short screens so the whole phone fits */
-  width: clamp(220px, calc((100vh - 300px) * 0.42), 300px);
+  /* as tall as the window allows: fills the space under the nav bar,
+     leaving about 15px above and below */
+  width: clamp(240px, calc(46.15vh - 32px), 460px);
   max-width: 78vw;
 }
 

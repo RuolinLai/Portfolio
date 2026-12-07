@@ -151,7 +151,7 @@ const fadeObserver = new IntersectionObserver(
 
 document.querySelectorAll(".fade").forEach((el) => fadeObserver.observe(el));
 
-/* ---------- arriving from another page with a link like h.html#about ---------- */
+/* ---------- arriving from another page with a link like index.html#about ---------- */
 const startTarget = location.hash && document.querySelector(location.hash);
 if (startTarget && startTarget.closest(".page")) {
   setLamp(true);
