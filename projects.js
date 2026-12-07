@@ -99,14 +99,22 @@ const PROJECTS = [
     name: "Color Closet",
     device: "phone",
     kind: "Android app",
-    tagline: "An accessibility project for Android.",
-    description: '<span class="todo">Describe what Color Closet does and who it helps.</span>',
+    tagline: "A closet app for people who find colors hard to tell apart.",
+    description:
+      "Color Closet helps people with color blindness or low vision get dressed with confidence. " +
+      "Point the camera at anything to hear its color's name, save your clothes with a photo, and see which pieces go together, " +
+      "with plain-language reasons why. It suggests whole outfits for where you're going and today's weather, " +
+      "and warns you when two colors may look alike to you.<br><br>" +
+      "The phone above runs a web version I made so you can try it here: it already has some sample clothes, " +
+      "and you can add your own. Everything stays in your browser.",
     facts: [
-      ["Built with", "Android · Gradle"],
+      ["Built with", "Kotlin · Jetpack Compose · ML Kit"],
+      ["Web version", "HTML · CSS · JavaScript"],
       ["Focus", "Accessibility"],
     ],
     github: "https://github.com/RuolinLai/AccessbilityProject",
-    live: "",
+    live: "apps/color-closet/index.html",
+    hint: "A web version of the app: tap around, add clothes, or open the sample ones.",
     screens: ["media/color-closet/screen1.png", "media/color-closet/screen2.png", "media/color-closet/screen3.png"],
     media: [
       { type: "video", src: "media/color-closet/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
@@ -152,7 +160,7 @@ function watchMedia(root) {
 
 /* ---------- what's inside the device screen ---------- */
 function liveHTML(p) {
-  return `<iframe src="${p.live}" title="${p.name}: live" data-width="${VIRTUAL_WIDTH[p.device]}" allow="camera; microphone; fullscreen; clipboard-write"></iframe>`;
+  return `<iframe src="${p.live}" title="${p.name}: live" data-width="${VIRTUAL_WIDTH[p.device]}" allow="camera; microphone; fullscreen; clipboard-write; geolocation"></iframe>`;
 }
 
 function carouselHTML(p) {
@@ -212,6 +220,7 @@ function deviceHTML(p) {
 }
 
 function hintText(p) {
+  if (p.hint) return p.hint;
   if (p.live) return "This is the real thing: click, scroll and type inside the screen.";
   return p.screens.length > 1
     ? "Scroll inside the screen, and use ‹ › or swipe to switch pages."
@@ -324,7 +333,7 @@ function renderProject(p) {
         </dl>
         <div class="info-links">
           <a class="text-link" href="${p.github}" target="_blank" rel="noopener">View on GitHub ↗</a>
-          ${p.live ? `<a class="text-link" href="${p.live}" target="_blank" rel="noopener">Open live site ↗</a>` : ""}
+          ${p.live ? `<a class="text-link" href="${p.live}" target="_blank" rel="noopener">${p.device === "phone" ? "Open the web version" : "Open live site"} ↗</a>` : ""}
           <a class="text-link muted" href="#demo" data-scroll-demo>See the demo ↓</a>
         </div>
       </div>
