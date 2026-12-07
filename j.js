@@ -1,0 +1,124 @@
+const room = document.getElementById("room");
+const lampContainer = document.getElementById("lampContainer");
+const stringPath = document.getElementById("stringPath");
+const stringHandle = document.getElementById("stringHandle");
+const firefliesBox = document.getElementById("fireflies");
+
+const STRING_LENGTH = 80;   // matches the path "M 0 0 L 0 80" and handle top (45 + 80)
+const PULL_THRESHOLD = 40;  // how far down you must pull to toggle the lamp
+const MAX_PULL = 90;
+
+/* ---------- lamp on / off ---------- */
+function toggleLamp() {
+  room.classList.toggle("on");
+}
+
+/* ---------- string drawing ---------- */
+function drawString(dx, dy) {
+  const endX = dx;
+  const endY = STRING_LENGTH + dy;
+  // a slight curve so the string bends when pulled sideways
+  const ctrlX = dx * 0.5;
+  const ctrlY = endY * 0.5;
+  stringPath.setAttribute("d", `M 0 0 Q ${ctrlX} ${ctrlY} ${endX} ${endY}`);
+  stringHandle.style.transform = `translate(${dx}px, ${dy}px)`;
+}
+
+/* ---------- dragging the string ---------- */
+let dragging = false;
+let startX = 0;
+let startY = 0;
+let pullX = 0;
+let pullY = 0;
+
+function getScale() {
+  // .lamp-container is scaled (transform: scale(1.1)), so convert screen px to local px
+  return lampContainer.getBoundingClientRect().width / lampContainer.offsetWidth || 1;
+}
+
+stringHandle.addEventListener("pointerdown", (e) => {
+  dragging = true;
+  startX = e.clientX;
+  startY = e.clientY;
+  pullX = 0;
+  pullY = 0;
+  stringHandle.classList.add("dragging");
+  stringHandle.setPointerCapture(e.pointerId);
+});
+
+stringHandle.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  const scale = getScale();
+  pullX = Math.max(-40, Math.min(40, (e.clientX - startX) / scale));
+  pullY = Math.max(0, Math.min(MAX_PULL, (e.clientY - startY) / scale));
+  drawString(pullX, pullY);
+});
+
+function endDrag() {
+  if (!dragging) return;
+  dragging = false;
+  stringHandle.classList.remove("dragging");
+
+  // a tiny movement counts as a click
+  const isClick = Math.abs(pullX) < 3 && pullY < 3;
+  if (pullY >= PULL_THRESHOLD || isClick) {
+    toggleLamp();
+  }
+  springBack();
+}
+
+stringHandle.addEventListener("pointerup", endDrag);
+stringHandle.addEventListener("pointercancel", endDrag);
+
+// animate the string back to its resting position
+function springBack() {
+  const fromX = pullX;
+  const fromY = pullY;
+  const duration = 350;
+  const start = performance.now();
+
+  function frame(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    // small bounce at the end
+    const bounce = Math.sin(t * Math.PI * 2) * (1 - t) * 0.15;
+    drawString(fromX * (1 - ease), fromY * (1 - ease) - fromY * bounce);
+    if (t < 1 && !dragging) requestAnimationFrame(frame);
+    else if (!dragging) drawString(0, 0);
+  }
+  requestAnimationFrame(frame);
+}
+
+// keyboard support
+stringHandle.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    toggleLamp();
+  }
+});
+
+/* ---------- fireflies ---------- */
+function rand(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function createFireflies(count) {
+  for (let i = 0; i < count; i++) {
+    const fly = document.createElement("div");
+    fly.className = "firefly";
+    const size = rand(2, 5);
+    fly.style.width = `${size}px`;
+    fly.style.height = `${size}px`;
+    fly.style.left = `${rand(0, 100)}%`;
+    fly.style.top = `${rand(0, 100)}%`;
+    fly.style.setProperty("--duration", `${rand(8, 16)}s`);
+    fly.style.setProperty("--delay", `${rand(-10, 0)}s`);
+    for (let p = 1; p <= 5; p++) {
+      fly.style.setProperty(`--x${p}`, `${rand(-80, 80)}px`);
+      fly.style.setProperty(`--y${p}`, `${rand(-80, 80)}px`);
+    }
+    firefliesBox.appendChild(fly);
+  }
+}
+
+createFireflies(25);

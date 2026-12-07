@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emma Lai · Portfolio</title>
+  <link href="https://fonts.cdnfonts.com/css/outfit" rel="stylesheet">
+  <link href="c.css" rel="stylesheet">
+</head>
+<body>
+  <main class="room" id="room">
+    <div class="room-light" id="roomLight"></div>
+    <div class="fireflies" id="fireflies"></div>
+
+    <section class="lamp-side">
+      <div class="prompt">Pull the string<i></i></div>
+
+      <div class="lamp-container" id="lampContainer">
+        <div class="lamp-glow"></div>
+        <div class="lamp-head"></div>
+        <div class="light-beam"></div>
+        <div class="lamp-stem"></div>
+        <div class="lamp-base"></div>
+        <div class="desk-surface"></div>
+
+        <svg class="string-svg" aria-hidden="true">
+          <path id="stringPath" d="M 0 0 L 0 80"></path>
+        </svg>
+        <div class="string-handle" id="stringHandle" role="button" tabindex="0" aria-label="Pull lamp string"></div>
+      </div>
+    </section>
+
+    <section class="info-side">
+      <!-- 开灯后这些内容会依次亮起；style="--i:N" 控制出现的先后顺序 -->
+      <div class="intro">
+        <p class="kicker reveal" style="--i:0">Portfolio · ICS4U</p>
+
+        <h1 class="name reveal" style="--i:1">Emma Lai</h1>
+
+        <p class="tagline reveal" style="--i:2">
+          Student developer. I like building <em>small things that feel alive</em>,
+          like this lamp.
+        </p>
+
+        <p class="label reveal" style="--i:3">Selected work</p>
+        <ul class="work reveal" style="--i:4">
+          <li>
+            <a href="https://github.com/RuolinLai/TimeTrace" target="_blank" rel="noopener">
+              <span class="num">01</span>
+              <span class="title">TimeTrace<span class="desc">Time tracker with focus stats, charts &amp; AI insights · Java</span></span>
+              <span class="arrow">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/RuolinLai/ExpertGroupProject" target="_blank" rel="noopener">
+              <span class="num">02</span>
+              <span class="title">Muse<span class="desc">Expert group project · Node.js</span></span>
+              <span class="arrow">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/RuolinLai/OntarioUniversityApplicationHelper" target="_blank" rel="noopener">
+              <span class="num">03</span>
+              <span class="title">Ontario University Application Helper<span class="desc">Helps Ontario students plan university applications · Vite, Firebase</span></span>
+              <span class="arrow">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/RuolinLai/AccessbilityProject" target="_blank" rel="noopener">
+              <span class="num">04</span>
+              <span class="title">Color Closet<span class="desc">Accessibility project · Android app</span></span>
+              <span class="arrow">↗</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="footer reveal" style="--i:5">
+          <p class="skills">Java / Python / HTML / CSS / JavaScript</p>
+          <nav class="contact">
+            <a href="mailto:you@example.com">Email</a>
+            <a href="https://github.com/RuolinLai" target="_blank" rel="noopener">GitHub</a>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="j.js"></script>
+</body>
+</html>
