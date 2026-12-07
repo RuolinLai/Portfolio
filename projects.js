@@ -1,0 +1,392 @@
+/* =========================================================
+   ✏️ YOUR PROJECTS: edit everything in this list.
+
+   For each project:
+   - id:        used in links, e.g. projects.html#timetrace
+   - device:    "laptop" for websites / desktop apps, "phone" for Android apps
+   - kind:      small label above the name, e.g. "Website" or "Android app"
+   - screens:   pictures shown inside the laptop / phone. Visitors can scroll
+                each one up and down (long full-page screenshots work great) and
+                switch between them with the arrows, the dots, or by swiping.
+   - live:      (optional) the address of the real running website.
+                If you fill this in, the laptop / phone shows the REAL site:
+                visitors can click, scroll and type in it.
+   - media:     demo videos and pictures shown when you scroll down.
+                { type: "video", src: "...", caption: "..." }
+                { type: "image", src: "...", caption: "..." }
+
+   Put the files in the folder named in src, e.g. media/timetrace/screen1.png.
+   Until a file exists, a dashed box shows where it will go.
+
+   Text wrapped in <span class="todo">...</span> is a placeholder to replace.
+   ========================================================= */
+const PROJECTS = [
+  {
+    id: "timetrace",
+    name: "TimeTrace",
+    device: "laptop",
+    kind: "Desktop app",
+    tagline: "See where your time actually goes.",
+    description:
+      "TimeTrace tracks the time you spend on tasks, reminds you when it's time to focus, " +
+      "and turns your sessions into focus stats and charts. It also uses AI analysis to " +
+      "help spot patterns in how you work.",
+    facts: [
+      ["Built with", "Java · Maven"],
+      ["Status", "Prototype"],
+    ],
+    github: "https://github.com/RuolinLai/TimeTrace",
+    live: "",
+    screens: ["media/timetrace/screen1.png", "media/timetrace/screen2.png", "media/timetrace/screen3.png"],
+    media: [
+      { type: "video", src: "media/timetrace/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/timetrace/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
+      { type: "image", src: "media/timetrace/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
+    ],
+  },
+  {
+    id: "muse",
+    name: "Muse",
+    device: "laptop",
+    kind: "Website · Group project",
+    tagline: "Practise dance with your camera, and get live feedback.",
+    description:
+      "MUSE is a website for practising dance. Pick a dance video, slow it down or mirror it, " +
+      "then turn on your camera and follow along: MediaPipe tracks your body in real time and " +
+      "gives you a live sync score for timing, alignment and energy. Every session becomes " +
+      "progress stats, your dance videos are kept in a gallery, and the Ask MUSE AI coach " +
+      "answers questions using your own practice data. " +
+      '<span class="todo">Add a sentence about what you worked on in the group.</span>',
+    facts: [
+      ["Built with", "JavaScript · Node.js · Express · MediaPipe · Firebase"],
+      ["AI coach", "Groq API"],
+      ["Type", "Group project"],
+    ],
+    github: "https://github.com/RuolinLai/ExpertGroupProject",
+    live: "https://muse-z9jg.onrender.com/general%20files/HTML/index.html",
+    screens: ["media/muse/live-pose-mirror.png"],
+    media: [
+      { type: "video", src: "media/muse/demo.mp4", caption: "A walkthrough of MUSE in action." },
+      { type: "image", src: "media/muse/live-pose-mirror.png", caption: "Live Pose Mirror: MediaPipe tracks your body through the camera and scores how well you match the dance video." },
+      { type: "image", src: "media/muse/sync-analyzer.jpg", caption: "Synchronization Analyzer: a session score broken down into timing, alignment and energy, with the score over time." },
+      { type: "image", src: "media/muse/stats.jpg", caption: "Progress stats: a skill radar for each body part, practice this week, and growth across sessions." },
+    ],
+  },
+  {
+    id: "application-helper",
+    name: "Ontario University Application Helper",
+    device: "laptop",
+    kind: "Website",
+    tagline: "University applications, planned in one place.",
+    description:
+      "A website that helps Ontario high school students plan their university applications. " +
+      "It is built with Vite and Firebase, and includes a Node.js scraper for gathering data.",
+    facts: [
+      ["Built with", "JavaScript · Vite · Firebase · Node.js"],
+      ["Type", "Website"],
+    ],
+    github: "https://github.com/RuolinLai/OntarioUniversityApplicationHelper",
+    live: "https://onuniversityapplicationhelper.firebaseapp.com/",
+    screens: ["media/application-helper/screen1.png", "media/application-helper/screen2.png", "media/application-helper/screen3.png"],
+    media: [
+      { type: "video", src: "media/application-helper/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/application-helper/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
+      { type: "image", src: "media/application-helper/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
+    ],
+  },
+  {
+    id: "color-closet",
+    name: "Color Closet",
+    device: "phone",
+    kind: "Android app",
+    tagline: "An accessibility project for Android.",
+    description: '<span class="todo">Describe what Color Closet does and who it helps.</span>',
+    facts: [
+      ["Built with", "Android · Gradle"],
+      ["Focus", "Accessibility"],
+    ],
+    github: "https://github.com/RuolinLai/AccessbilityProject",
+    live: "",
+    screens: ["media/color-closet/screen1.png", "media/color-closet/screen2.png", "media/color-closet/screen3.png"],
+    media: [
+      { type: "video", src: "media/color-closet/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/color-closet/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
+      { type: "image", src: "media/color-closet/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
+      { type: "image", src: "media/color-closet/3.png", caption: '<span class="todo">Caption for screenshot 3</span>' },
+    ],
+  },
+];
+
+/* =========================================================
+   Below here builds the page from the list above.
+   You shouldn't need to change anything here.
+   ========================================================= */
+const selector = document.getElementById("selector");
+const showcase = document.getElementById("showcase");
+const demo = document.getElementById("demo");
+
+const pad = (n) => String(n).padStart(2, "0");
+
+// the size the live site "thinks" its screen is; it is then scaled down to fit the device
+const VIRTUAL_WIDTH = { laptop: 1280, phone: 390 };
+
+/* ---------- pictures / videos with a placeholder until the file exists ---------- */
+function mediaHTML(item) {
+  const tag =
+    item.type === "video"
+      ? `<video src="${item.src}" controls muted playsinline preload="metadata"></video>`
+      : `<img src="${item.src}" alt="" draggable="false">`;
+  const label = `${item.type === "video" ? "Video" : "Picture"}: ${item.src}`;
+  return `<div class="frame" data-label="${label}">${tag}</div>`;
+}
+
+// when a file loads, mark its frame as filled; if it's missing, remove the broken element
+function watchMedia(root) {
+  root.querySelectorAll(".frame img, .frame video").forEach((el) => {
+    const loadedEvent = el.tagName === "VIDEO" ? "loadeddata" : "load";
+    el.addEventListener(loadedEvent, () => el.parentElement.classList.add("filled"));
+    el.addEventListener("error", () => el.remove());
+    if (el.tagName === "IMG" && el.complete && el.naturalWidth) el.parentElement.classList.add("filled");
+  });
+}
+
+/* ---------- what's inside the device screen ---------- */
+function liveHTML(p) {
+  return `<iframe src="${p.live}" title="${p.name}: live" data-width="${VIRTUAL_WIDTH[p.device]}" allow="camera; microphone; fullscreen; clipboard-write"></iframe>`;
+}
+
+function carouselHTML(p) {
+  const slides = p.screens
+    .map((src, i) => `<div class="slide" aria-label="Screen ${i + 1}">${mediaHTML({ type: "image", src })}</div>`)
+    .join("");
+  const dots = p.screens
+    .map((_, i) => `<button type="button" class="dot${i === 0 ? " active" : ""}" data-go="${i}" aria-label="Screen ${i + 1}"></button>`)
+    .join("");
+  const arrows =
+    p.screens.length > 1
+      ? `<button type="button" class="arrow-btn prev" data-step="-1" aria-label="Previous screen">‹</button>
+         <button type="button" class="arrow-btn next" data-step="1" aria-label="Next screen">›</button>
+         <div class="dots">${dots}</div>`
+      : "";
+  return `<div class="carousel" tabindex="0" data-index="0"><div class="track">${slides}</div>${arrows}</div>`;
+}
+
+function deviceHTML(p) {
+  const inside = p.live ? liveHTML(p) : carouselHTML(p);
+
+  if (p.device === "phone") {
+    return `
+      <div class="device phone">
+        <div class="bezel">
+          <div class="screen">
+            <div class="status-bar"><span>9:41</span><span class="status-icons">▂▄▆ ▮</span></div>
+            <div class="viewport">${inside}</div>
+            <div class="home-bar"></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // laptop: a browser window for websites, an app title bar otherwise
+  const address = p.live
+    ? `<span class="address">${p.live.replace(/^https?:\/\//, "")}</span>`
+    : `<span class="address">${p.name}</span>`;
+  const tools = p.live
+    ? `<button type="button" class="tool" data-reload title="Reload">↻</button>
+       <a class="tool" href="${p.live}" target="_blank" rel="noopener" title="Open in a new tab">↗</a>`
+    : "";
+  return `
+    <div class="device laptop">
+      <div class="bezel">
+        <div class="screen">
+          <div class="window-bar">
+            <span class="lights"><i></i><i></i><i></i></span>
+            ${address}
+            <span class="tools">${tools}</span>
+          </div>
+          <div class="viewport">${inside}</div>
+        </div>
+      </div>
+      <div class="base"></div>
+    </div>`;
+}
+
+function hintText(p) {
+  if (p.live) return "This is the real thing: click, scroll and type inside the screen.";
+  return p.screens.length > 1
+    ? "Scroll inside the screen, and use ‹ › or swipe to switch pages."
+    : "Scroll inside the screen to look around.";
+}
+
+/* ---------- make the device screen work ---------- */
+function setupCarousel(carousel) {
+  const track = carousel.querySelector(".track");
+  const slides = carousel.querySelectorAll(".slide");
+  const dots = carousel.querySelectorAll(".dot");
+  if (slides.length < 2) return;
+
+  function go(index) {
+    const i = (index + slides.length) % slides.length; // wrap around
+    carousel.dataset.index = i;
+    track.style.transform = `translateX(-${i * 100}%)`;
+    dots.forEach((d, n) => d.classList.toggle("active", n === i));
+    slides[i].scrollTop = 0; // each page starts at its top
+  }
+
+  carousel.addEventListener("click", (e) => {
+    const step = e.target.closest("[data-step]");
+    const dot = e.target.closest("[data-go]");
+    if (step) go(+carousel.dataset.index + +step.dataset.step);
+    if (dot) go(+dot.dataset.go);
+  });
+
+  carousel.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") go(+carousel.dataset.index + 1);
+    if (e.key === "ArrowLeft") go(+carousel.dataset.index - 1);
+  });
+
+  // swipe left / right (touch or mouse drag)
+  let startX = null;
+  let startY = 0;
+  track.addEventListener("pointerdown", (e) => {
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+  track.addEventListener("pointerup", (e) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      go(+carousel.dataset.index + (dx < 0 ? 1 : -1));
+    }
+  });
+}
+
+// render the live site at a real screen width, then shrink it to fit the device
+function fitIframe(iframe) {
+  const viewport = iframe.parentElement;
+  const width = +iframe.dataset.width;
+  const fit = () => {
+    const scale = viewport.clientWidth / width;
+    iframe.style.width = `${width}px`;
+    iframe.style.height = `${viewport.clientHeight / scale}px`;
+    iframe.style.transform = `scale(${scale})`;
+  };
+  new ResizeObserver(fit).observe(viewport);
+  fit();
+}
+
+function setupDevice(root) {
+  root.querySelectorAll(".carousel").forEach(setupCarousel);
+  root.querySelectorAll(".viewport iframe").forEach(fitIframe);
+  root.querySelectorAll("[data-reload]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const iframe = root.querySelector(".viewport iframe");
+      iframe.src = iframe.src;
+    })
+  );
+}
+
+/* ---------- page sections ---------- */
+function renderSelector(activeId) {
+  selector.innerHTML = PROJECTS.map(
+    (p, i) => `
+      <button type="button" role="tab" data-id="${p.id}"
+              aria-selected="${p.id === activeId}" class="${p.id === activeId ? "active" : ""}">
+        <span class="num">${pad(i + 1)}</span>${p.name}
+      </button>`
+  ).join("");
+}
+
+function renderProject(p) {
+  const index = PROJECTS.indexOf(p);
+  document.title = `${p.name} · Emma Lai`;
+
+  showcase.className = `showcase is-${p.device}`;
+  showcase.innerHTML = `
+    <header class="showcase-head">
+      <p class="section-label"><b>${pad(index + 1)}</b>${p.kind}</p>
+      <h1>${p.name}</h1>
+      <p class="one-liner">${p.tagline}</p>
+    </header>
+
+    <div class="device-wrap">
+      ${deviceHTML(p)}
+      <p class="device-hint">${hintText(p)}</p>
+    </div>
+
+    <div class="showcase-body">
+      <p class="details">${p.description}</p>
+      <div>
+        <dl class="facts">
+          ${p.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}
+        </dl>
+        <div class="info-links">
+          <a class="text-link" href="${p.github}" target="_blank" rel="noopener">View on GitHub ↗</a>
+          ${p.live ? `<a class="text-link" href="${p.live}" target="_blank" rel="noopener">Open live site ↗</a>` : ""}
+          <a class="text-link muted" href="#demo" data-scroll-demo>See the demo ↓</a>
+        </div>
+      </div>
+    </div>`;
+
+  demo.className = `demo is-${p.device}`;
+  demo.innerHTML = `
+    <p class="section-label"><b>Demo</b>${p.name}</p>
+    <h2>See it in action</h2>
+    <div class="demo-grid">
+      ${p.media
+        .map(
+          (m) => `
+        <figure class="media ${m.type}">
+          ${mediaHTML(m)}
+          ${m.caption ? `<figcaption>${m.caption}</figcaption>` : ""}
+        </figure>`
+        )
+        .join("")}
+    </div>`;
+
+  watchMedia(showcase);
+  watchMedia(demo);
+  setupDevice(showcase);
+}
+
+function selectProject(id, { scroll = false } = {}) {
+  const p = PROJECTS.find((x) => x.id === id) || PROJECTS[0];
+  renderSelector(p.id);
+
+  // fade out, swap content, fade back in
+  showcase.classList.add("switching");
+  demo.classList.add("switching");
+  setTimeout(() => {
+    renderProject(p);
+    requestAnimationFrame(() => {
+      showcase.classList.remove("switching");
+      demo.classList.remove("switching");
+    });
+  }, showcase.innerHTML ? 250 : 0);
+
+  history.replaceState(null, "", `#${p.id}`);
+  if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+selector.addEventListener("click", (e) => {
+  const button = e.target.closest("button[data-id]");
+  if (button) selectProject(button.dataset.id);
+});
+
+// "See the demo" scrolls down without changing the project in the address bar
+showcase.addEventListener("click", (e) => {
+  if (e.target.closest("[data-scroll-demo]")) {
+    e.preventDefault();
+    demo.scrollIntoView({ behavior: "smooth" });
+  }
+});
+
+// open the project named in the link (projects.html#color-closet), or the first one
+selectProject(location.hash.slice(1));
+
+window.addEventListener("hashchange", () => {
+  const id = location.hash.slice(1);
+  if (PROJECTS.some((p) => p.id === id)) selectProject(id, { scroll: true });
+});

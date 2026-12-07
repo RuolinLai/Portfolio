@@ -9,8 +9,22 @@ const PULL_THRESHOLD = 40;  // how far down you must pull to toggle the lamp
 const MAX_PULL = 90;
 
 /* ---------- lamp on / off ---------- */
+function setLamp(isOn) {
+  room.classList.toggle("on", isOn);
+  document.body.classList.toggle("lit", isOn);
+
+  if (isOn) {
+    // light is on: show the nav bar and let the visitor scroll
+    document.body.classList.remove("locked");
+  } else {
+    // light is off: jump back to the lamp and lock scrolling again
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.body.classList.add("locked");
+  }
+}
+
 function toggleLamp() {
-  room.classList.toggle("on");
+  setLamp(!room.classList.contains("on"));
 }
 
 /* ---------- string drawing ---------- */
@@ -122,3 +136,43 @@ function createFireflies(count) {
 }
 
 createFireflies(25);
+/* ---------- fade sections in as you scroll to them ---------- */
+const fadeObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        fadeObserver.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.15 }
+);
+
+document.querySelectorAll(".fade").forEach((el) => fadeObserver.observe(el));
+
+/* ---------- arriving from another page with a link like h.html#about ---------- */
+const startTarget = location.hash && document.querySelector(location.hash);
+if (startTarget && startTarget.closest(".page")) {
+  setLamp(true);
+  // wait one frame so the page is visible before scrolling to the section
+  requestAnimationFrame(() => startTarget.scrollIntoView());
+}
+
+/* ---------- nav bar: highlight the section you're looking at ---------- */
+const navLinks = document.querySelectorAll(".nav-links a[data-section]");
+const spyObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.dataset.section === entry.target.id);
+      });
+    });
+  },
+  { rootMargin: "-45% 0px -45% 0px" } // counts as "current" when it crosses the middle of the screen
+);
+navLinks.forEach((link) => {
+  const section = document.getElementById(link.dataset.section);
+  if (section) spyObserver.observe(section);
+});

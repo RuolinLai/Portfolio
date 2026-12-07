@@ -7,10 +7,22 @@
   <link href="https://fonts.cdnfonts.com/css/outfit" rel="stylesheet">
   <link href="c.css" rel="stylesheet">
 </head>
-<body>
+<body class="locked has-lamp">
+  <div class="fireflies" id="fireflies"></div>
+
+  <!-- ========== NAV BAR (slides in when the lamp turns on) ========== -->
+  <nav class="nav">
+    <a class="nav-logo" href="#room">Emma Lai</a>
+    <div class="nav-links">
+      <a href="#room" data-section="room">Home</a>
+      <a href="#about" data-section="about">About</a>
+      <a href="projects.html">Projects</a>
+    </div>
+  </nav>
+
+  <!-- ========== 1. HERO: the lamp + my name ========== -->
   <main class="room" id="room">
     <div class="room-light" id="roomLight"></div>
-    <div class="fireflies" id="fireflies"></div>
 
     <section class="lamp-side">
       <div class="prompt">Pull the string<i></i></div>
@@ -31,59 +43,127 @@
     </section>
 
     <section class="info-side">
-      <!-- 开灯后这些内容会依次亮起；style="--i:N" 控制出现的先后顺序 -->
       <div class="intro">
         <p class="kicker reveal" style="--i:0">Portfolio · ICS4U</p>
-
         <h1 class="name reveal" style="--i:1">Emma Lai</h1>
-
         <p class="tagline reveal" style="--i:2">
           Student developer. I like building <em>small things that feel alive</em>,
           like this lamp.
         </p>
+        <a class="scroll-cue reveal" style="--i:3" href="#about">Scroll<i></i></a>
+      </div>
+    </section>
+  </main>
 
-        <p class="label reveal" style="--i:3">Selected work</p>
-        <ul class="work reveal" style="--i:4">
+  <div class="page" id="page">
+    <!-- ========== 2. ABOUT ME ========== -->
+    <section class="section" id="about">
+      <p class="section-label fade"><b>01</b>About me</p>
+
+      <div>
+        <h2 class="fade">Hi, I'm Emma.<br><em>Nice to meet you.</em></h2>
+
+        <!--
+          ✏️ HOW TO EDIT THIS SECTION
+          - Text marked <span class="todo">...</span> is a placeholder: replace it,
+            then delete the <span class="todo"> and </span> tags around it.
+          - Photos: put your pictures in an "images" folder next to h.html,
+            using the file names below (or change the src="..." to match yours).
+            Until a photo exists, a dashed box shows where it will go.
+        -->
+        <div class="about-body">
+          <!-- big portrait photo -->
+          <figure class="photo portrait fade" data-label="images/me.jpg">
+            <img src="images/me.jpg" alt="Emma Lai" onerror="this.remove()">
+          </figure>
+
+          <div class="about-text fade">
+            <p>
+              I'm curious about how things work, and even more about how they
+              <em>feel</em> to use. I like noticing the small details that make
+              someone smile, and then trying to build them myself.
+            </p>
+            <p>
+              When I'm not in front of a screen, you'll probably find me
+              <span class="todo">doing your favourite hobbies here</span>.
+              <span class="todo">Add a sentence about what you care about, or what you're excited about right now.</span>
+            </p>
+
+            <dl class="facts">
+              <div><dt>Based in</dt><dd>Ontario, Canada</dd></div>
+              <div><dt>Into</dt><dd><span class="todo">hobby · hobby · hobby</span></dd></div>
+              <div><dt>Currently</dt><dd><span class="todo">learning / reading / listening to…</span></dd></div>
+              <div><dt>Fun fact</dt><dd><span class="todo">something people don't know about you</span></dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- a row of three smaller photos: hobbies, travel, things you love -->
+        <div class="gallery fade">
+          <figure class="photo" data-label="images/photo1.jpg">
+            <img src="images/photo1.jpg" alt="" onerror="this.remove()">
+            <figcaption><span class="todo">Caption for photo 1</span></figcaption>
+          </figure>
+          <figure class="photo" data-label="images/photo2.jpg">
+            <img src="images/photo2.jpg" alt="" onerror="this.remove()">
+            <figcaption><span class="todo">Caption for photo 2</span></figcaption>
+          </figure>
+          <figure class="photo" data-label="images/photo3.jpg">
+            <img src="images/photo3.jpg" alt="" onerror="this.remove()">
+            <figcaption><span class="todo">Caption for photo 3</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 3. PROJECTS (each one opens projects.html in a new tab) ========== -->
+    <section class="section" id="projects">
+      <p class="section-label fade"><b>02</b>Projects</p>
+
+      <div>
+        <h2 class="fade">Selected work</h2>
+
+        <ul class="work fade">
           <li>
-            <a href="https://github.com/RuolinLai/TimeTrace" target="_blank" rel="noopener">
+            <a href="projects.html#timetrace" target="_blank" rel="noopener">
               <span class="num">01</span>
-              <span class="title">TimeTrace<span class="desc">Time tracker with focus stats, charts &amp; AI insights · Java</span></span>
+              <span class="title">TimeTrace<span class="desc">Time tracker with focus stats, charts &amp; AI insights</span></span>
               <span class="arrow">↗</span>
             </a>
           </li>
           <li>
-            <a href="https://github.com/RuolinLai/ExpertGroupProject" target="_blank" rel="noopener">
+            <a href="projects.html#muse" target="_blank" rel="noopener">
               <span class="num">02</span>
-              <span class="title">Muse<span class="desc">Expert group project · Node.js</span></span>
+              <span class="title">Muse<span class="desc">Practise dance with your camera and get live feedback</span></span>
               <span class="arrow">↗</span>
             </a>
           </li>
           <li>
-            <a href="https://github.com/RuolinLai/OntarioUniversityApplicationHelper" target="_blank" rel="noopener">
+            <a href="projects.html#application-helper" target="_blank" rel="noopener">
               <span class="num">03</span>
-              <span class="title">Ontario University Application Helper<span class="desc">Helps Ontario students plan university applications · Vite, Firebase</span></span>
+              <span class="title">Ontario University Application Helper<span class="desc">Helps Ontario students plan university applications</span></span>
               <span class="arrow">↗</span>
             </a>
           </li>
           <li>
-            <a href="https://github.com/RuolinLai/AccessbilityProject" target="_blank" rel="noopener">
+            <a href="projects.html#color-closet" target="_blank" rel="noopener">
               <span class="num">04</span>
               <span class="title">Color Closet<span class="desc">Accessibility project · Android app</span></span>
               <span class="arrow">↗</span>
             </a>
           </li>
         </ul>
-
-        <div class="footer reveal" style="--i:5">
-          <p class="skills">Java / Python / HTML / CSS / JavaScript</p>
-          <nav class="contact">
-            <a href="mailto:you@example.com">Email</a>
-            <a href="https://github.com/RuolinLai" target="_blank" rel="noopener">GitHub</a>
-          </nav>
-        </div>
       </div>
     </section>
-  </main>
+
+    <footer class="site-footer">
+      <span>© 2026 Emma Lai</span>
+      <nav class="contact">
+        <a href="mailto:you@example.com">Email</a>
+        <a href="https://github.com/RuolinLai" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </footer>
+  </div>
 
   <script src="j.js"></script>
 </body>
