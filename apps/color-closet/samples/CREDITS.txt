@@ -6,4 +6,10 @@ jeans.jpg          https://unsplash.com/photos/wNP79A-_bRY
 green_dress.jpg    https://unsplash.com/photos/VyI0GBHSsJ8
 brown_shoes.jpg    https://unsplash.com/photos/eddtBBbaw0Y
 brown_bag.jpg      https://unsplash.com/photos/zxPo13geJ5U
-striped_shirt.jpg  https://unsplash.com/photos/LLHs1CN-5UU  (used in the welcome tour's "add clothes" demo)
+
+red_polo.jpg (the "Try it with a sample photo" demo in Add clothes):
+  "Crys polo Ysgol Penweddig" by Stefanik, Wikimedia Commons,
+  https://commons.wikimedia.org/wiki/File:Crys_polo_Ysgol_Penweddig.jpg
+  License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  Changed: resized, and the embroidered logo was covered with fabric from the same photo.
+  This changed photo is shared under the same license (CC BY-SA 4.0).

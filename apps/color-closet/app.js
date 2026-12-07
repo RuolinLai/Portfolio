@@ -6,7 +6,8 @@
 
 /* ---------- saved data ---------- */
 const STORE_KEY = "colorCloset.web.v1";
-const DEFAULT_SETTINGS = { theme: "light", big: false, bold: false, motion: true, vision: "TYPICAL", splashDifference: 30 };
+const DEFAULT_SETTINGS = { theme: "light", big: false, bold: false, motion: true, vision: "TYPICAL", splashDifference: 30,
+  scale: 1, casing: "NORMAL", vibrate: true };
 
 function loadData() {
   try {
@@ -137,12 +138,16 @@ const TABS = [
 /* =========================================================
    Drawing the screens
    ========================================================= */
+let lastScreen = "";
+
 function render() {
   const st = S.data.settings;
   document.body.className = [
-    st.theme === "dark" ? "dark" : st.theme === "contrast" ? "contrast" : "",
-    st.big ? "big" : "", st.bold ? "bold" : "", st.motion ? "" : "still",
+    st.theme === "dark" ? "dark" : st.theme === "contrast" ? "contrast" : st.theme === "glass" ? "glass" : "",
+    st.bold ? "bold" : "", st.motion ? "" : "still",
+    st.casing === "UPPER" ? "upper" : st.casing === "LOWER" ? "lower" : "",
   ].join(" ");
+  document.body.style.setProperty("--text-scale", st.scale);
 
   tabbar.innerHTML = TABS.map(([id, label]) => `
     <button class="tab ${S.tab === id ? "on" : ""}" data-act="tab" data-tab="${id}" aria-current="${S.tab === id}">
@@ -150,11 +155,19 @@ function render() {
     </button>`).join("");
 
   const screens = { identify: identifyScreen, closet: closetScreen, outfits: outfitsScreen, wheel: wheelScreen, settings: settingsScreen };
+  const key = [S.tab, S.view.page, S.view.id, !!S.add, S.add?.status].join("|");
+  const newScreen = key !== lastScreen;
+  lastScreen = key;
+  // keep sideways-scrolled rows (like the color chips) where they were
+  const scrolled = [...page.querySelectorAll(".chips.scroll")].map((el) => el.scrollLeft);
   page.innerHTML = screens[S.tab]();
-  // restart the little "rise" animation
+  page.querySelectorAll(".chips.scroll").forEach((el, i) => { el.scrollLeft = scrolled[i] || 0; });
+  // the little "rise" animation only plays when a new screen opens
   page.style.animation = "none";
-  void page.offsetWidth;
-  page.style.animation = "";
+  if (newScreen) {
+    void page.offsetWidth;
+    page.style.animation = "";
+  }
   afterRender();
 }
 
@@ -182,6 +195,33 @@ function outfitCard(outfit, i, extraReasons = []) {
   </div>`;
 }
 
+/** Title bar with a round back button, for screens inside the closet. */
+const backHeader = (act, title, extra = "") => `<div class="back-header">
+  <button class="round-btn" data-act="${act}" aria-label="Back">${ICONS.arrow_back}</button>
+  <h1>${esc(title)}</h1>${extra}</div>`;
+
+const OCCASION_ICONS = { SCHOOL: "occasion_school", FORMAL: "occasion_formal", SPORT: "occasion_sport", HOME: "occasion_home" };
+const WARMTH_ICONS = { LIGHT: "weather_sun", WARM: "weather_snow" };
+
+/** All the labels for one piece, each kind in its own color with its own icon (like the app's ItemTags). */
+function itemTags(item, small = false, showPlain = false) {
+  const tag = (kind, text, icon) => `<span class="tag k-${kind}">${icon}${esc(text)}</span>`;
+  const names = new Set();
+  const colorTags = [item.color, ...item.extraColors].filter((c) => {
+    const n = colorName(c);
+    return names.has(n) ? false : names.add(n);
+  }).map((c) => tag("color", colorName(c), `<i class="dot" style="background:${css(c)}"></i>`));
+  return `<div class="tags${small ? " small" : ""}">
+    ${colorTags.join("")}
+    ${tag("type", typeLabel(item), ICONS.closet)}
+    ${showPlain || isBusy(item.pattern) ? tag("pattern", patternLabel(item), ICONS.pattern) : ""}
+    ${[...item.occasions].sort((a, b) => Object.keys(OCCASIONS).indexOf(a) - Object.keys(OCCASIONS).indexOf(b))
+      .map((o) => tag("occasion", OCCASIONS[o].label, ICONS[OCCASION_ICONS[o]])).join("")}
+    ${!item.occasions.length && homeOnly(item) ? tag("occasion", "Home", ICONS.occasion_home) : ""}
+    ${item.warmth ? tag("weather", WARMTH[item.warmth].label, ICONS[WARMTH_ICONS[item.warmth]]) : ""}
+  </div>`;
+}
+
 /* =========================================================
    1. IDENTIFY: find out what a color is called
    ========================================================= */
@@ -192,7 +232,8 @@ function identifyScreen() {
     viewer = `<div class="viewer"><video id="camera" autoplay playsinline muted></video>
       <canvas id="crosshair" aria-hidden="true"></canvas><span class="badge">${id.frozen ? "Frozen" : "Live"}</span></div>`;
   } else if (id.mode === "photo") {
-    viewer = `<div class="viewer photo-wrap" style="margin-bottom:12px">
+    const ratio = Math.min(2, Math.max(0.6, id.canvas.width / id.canvas.height));
+    viewer = `<div class="viewer photo-wrap" style="margin-bottom:12px;aspect-ratio:${ratio.toFixed(3)}">
       <img id="identifyPhoto" class="photo-pick" src="${esc(id.photo)}" alt="Your photo. Tap a spot to hear its color." data-act="tapIdentifyPhoto">
       ${id.marker ? `<span class="marker" style="left:${id.marker.left}%;top:${id.marker.top}%"></span>` : ""}
       <span class="badge">Tap a spot</span></div>`;
@@ -204,13 +245,14 @@ function identifyScreen() {
     ? `<button class="btn" data-act="freeze">${id.frozen ? "Resume camera" : "Freeze color"}</button>
        <button class="btn secondary" data-act="cameraOff">Turn off camera</button>`
     : `<button class="btn" data-act="cameraOn">${ICONS.identify} Turn on camera</button>`;
+  const photoButton = `<button class="btn secondary" data-act="identifyPhoto">${ICONS.photo} ${id.mode === "photo" ? "Another photo" : "Choose a photo"}</button>`;
 
   return `
     <h1>Identify a color</h1>
     ${viewer}
-    <div class="row" style="margin-bottom:14px">
-      ${camButtons}
-      <button class="btn secondary" data-act="identifyPhoto">${ICONS.photo} ${id.mode === "photo" ? "Choose another photo" : "Choose a photo"}</button>
+    <div class="pair">${camButtons}${id.mode === "camera" ? "" : photoButton}</div>
+    <div class="row" style="margin:8px 0 14px">
+      ${id.mode === "camera" ? photoButton : ""}
       <button class="btn ghost" data-act="identifySample">Try a sample photo</button>
     </div>
     <div id="identifyResult">${identifyResult()}</div>`;
@@ -300,7 +342,7 @@ function attachCamera() {
     small.getContext("2d", { willReadFrequently: true }).drawImage(video, 0, 0, small.width, small.height);
     S.color = colorAt(small, 32, Math.floor(small.height / 2));
     const name = colorName(S.color);
-    if (name !== lastName && navigator.vibrate) navigator.vibrate(15);   // a soft buzz when the name changes
+    if (name !== lastName && S.data.settings.vibrate && navigator.vibrate) navigator.vibrate(15);   // a soft buzz when the name changes
     lastName = name;
     updateIdentifyResult();
   }, 250);
@@ -361,6 +403,19 @@ function closetScreen() {
   return closetList();
 }
 
+/** Ways to sort the closet, like the app (sorting by color goes around the color wheel). */
+const SORTS = {
+  NEWEST: { label: "Newest", compare: (a, b) => b.addedAt - a.addedAt },
+  COLOR: {
+    label: "Color",
+    compare: (a, b) => {
+      const x = toHsv(a.color), y = toHsv(b.color);
+      return x.h - y.h || x.s - y.s || x.v - y.v;
+    },
+  },
+  NAME: { label: "Name", compare: (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) },
+};
+
 function closetList() {
   const all = items();
   const hasSamples = all.some((i) => i.sample);
@@ -369,7 +424,13 @@ function closetList() {
   if (S.view.filter !== "all" && !names.includes(S.view.filter)) S.view.filter = "all";
   const shown = all
     .filter((i) => S.view.filter === "all" || colorName(i.color) === S.view.filter)
-    .sort((a, b) => b.addedAt - a.addedAt);
+    .sort(SORTS[S.view.sort || "COLOR"].compare);
+  const card = (i) => `
+      <button class="item-card" data-act="openItem" data-id="${i.id}">
+        <div class="ph"><img src="${esc(i.photo)}" alt="" loading="lazy"></div>
+        <div class="txt"><div class="nm"><span class="swatch tiny" style="background:${css(i.color)}"></span>${esc(i.name)}</div>
+        ${itemTags(i, true)}</div>
+      </button>`;
 
   return `
     <h1>Closet</h1>
@@ -381,28 +442,33 @@ function closetList() {
       <button class="btn" data-act="startAdd">+ Add clothes</button>
       ${all.length ? `<button class="btn secondary" data-act="closetOutfits">Outfit ideas</button>` : ""}
     </div>
-    ${all.length ? `<div class="chips scroll" style="margin-bottom:14px">
-      <button class="chip ${S.view.filter === "all" ? "on" : ""}" data-act="filter" data-name="all">All colors</button>
-      ${names.map((n) => {
-        const c = COLOR_NAMES.find((x) => x.name === n).color;
-        return `<button class="chip ${S.view.filter === n ? "on" : ""}" data-act="filter" data-name="${esc(n)}">
-          <span class="dot" style="background:${css(c)}"></span>${esc(n)}</button>`;
-      }).join("")}
+    ${all.length ? `<div class="sort-row"><b>Sort by</b>
+      <div class="chips">${Object.entries(SORTS).map(([k, v]) => `<button class="chip ${(S.view.sort || "COLOR") === k ? "on" : ""}" data-act="sort" data-v="${k}">${v.label}</button>`).join("")}</div>
+    </div>
+    <div class="sort-row"><b>Show</b>
+      <div class="menu-wrap">
+        <button class="menu-btn" data-act="toggleMenu" aria-haspopup="listbox" aria-expanded="${!!S.view.menuOpen}">
+          ${S.view.filter === "all" ? `<span class="dot all"></span>All colors`
+            : `<span class="dot" style="background:${css(COLOR_NAMES.find((x) => x.name === S.view.filter).color)}"></span>${esc(S.view.filter)}`}
+          ${ICONS.expand}</button>
+        ${S.view.menuOpen ? `<div class="menu" role="listbox">
+          ${["all", ...names].map((n) => `<button class="menu-item ${S.view.filter === n ? "on" : ""}" role="option" aria-selected="${S.view.filter === n}" data-act="filter" data-name="${esc(n)}">
+            <span class="dot ${n === "all" ? "all" : ""}" ${n === "all" ? "" : `style="background:${css(COLOR_NAMES.find((x) => x.name === n).color)}"`}></span>
+            ${n === "all" ? "All colors" : esc(n)}
+            <span class="count">${n === "all" ? all.length : all.filter((i) => colorName(i.color) === n).length}</span></button>`).join("")}
+        </div>` : ""}
+      </div>
     </div>` : ""}
-    ${shown.length ? `<div class="grid">${shown.map((i) => `
-      <button class="item-card" data-act="openItem" data-id="${i.id}">
-        <div class="ph"><img src="${esc(i.photo)}" alt="" loading="lazy"></div>
-        <div class="txt"><div class="nm"><span class="swatch tiny" style="background:${css(i.color)}"></span>${esc(i.name)}</div>
-        <div class="sm">${esc(itemSummary(i))}</div></div>
-      </button>`).join("")}</div>`
+    ${shown.length ? `<div class="grid">
+      <div>${shown.filter((_, n) => n % 2 === 0).map(card).join("")}</div>
+      <div>${shown.filter((_, n) => n % 2 === 1).map(card).join("")}</div></div>`
     : `<div class="card"><h2>Add your first item</h2><p class="small">Take a photo of a piece of clothing, or try it with a sample photo.</p></div>`}`;
 }
 
 function closetOutfitsScreen() {
   const outfits = suggestOutfits(items(), CATEGORY_ORDER);
   return `
-    <button class="btn ghost back" data-act="closetHome">‹ Closet</button>
-    <h1>Outfit ideas</h1>
+    ${backHeader("closetHome", "Outfit ideas")}
     ${outfits.length ? outfits.map((o, i) => outfitCard(o, i)).join("")
       : `<div class="card"><h2>No outfits yet</h2><p class="small">To make an outfit, the closet needs a top and pants or a skirt (or a dress) whose colors go together.</p></div>`}`;
 }
@@ -413,17 +479,12 @@ function detailScreen(item) {
   const when = item.occasions.length ? item.occasions.map((o) => OCCASIONS[o].label).join(", ") : "Any occasion";
   const colors = [item.color, ...item.extraColors];
   return `
-    <button class="btn ghost back" data-act="closetHome">‹ Closet</button>
+    ${backHeader("closetHome", item.name, `<button class="round-btn" data-act="deleteItem" aria-label="Delete ${esc(item.name)}">${ICONS.delete}</button>`)}
     <img class="big-photo" src="${esc(item.photo)}" alt="Photo of ${esc(item.name)}" style="margin-bottom:14px">
-    <h1>${esc(item.name)}</h1>
-    <p class="lead">${esc(itemSummary(item))}</p>
     <div class="card">
       <div class="row" style="margin-bottom:8px">${colors.map((c) => `<span class="row" style="gap:6px">
         <span class="swatch" style="width:34px;height:34px;border-radius:10px;background:${css(c)}"></span>${esc(colorName(c))}</span>`).join("")}</div>
-      <div class="tags">
-        <span class="tag">${esc(typeLabel(item))}</span><span class="tag">${esc(patternLabel(item))}</span>
-        <span class="tag">${esc(when)}</span><span class="tag">${item.warmth ? WARMTH[item.warmth].label : "Any weather"}</span>
-      </div>
+      ${itemTags(item, false, true)}
       ${homeOnly(item) && !item.occasions.length ? `<p class="small">This looks like something you wear at home (from its name), so it's only paired with other home clothes.</p>` : ""}
       <div class="row" style="margin-top:8px">
         <button class="btn secondary" data-act="speakItem">${ICONS.speak} Read aloud</button>
@@ -442,8 +503,7 @@ function detailScreen(item) {
       : `<p class="small">${items().length > 1 ? "Nothing in your closet matches by color yet." : "Add more clothes to see what goes with this."}</p>`}
     </div>
     <h2 style="margin:18px 0 10px">Outfit ideas with this</h2>
-    ${outfits.length ? outfits.map((o, i) => outfitCard(o, i)).join("") : `<div class="card"><p class="small">No complete outfit with it yet.</p></div>`}
-    <button class="btn danger wide" data-act="deleteItem" style="margin-top:6px">Delete ${esc(item.name)}</button>`;
+    ${outfits.length ? outfits.map((o, i) => outfitCard(o, i)).join("") : `<div class="card"><p class="small">No complete outfit with it yet.</p></div>`}`;
 }
 
 /* ---------- adding (or editing) a piece ---------- */
@@ -466,8 +526,7 @@ function addScreen() {
   const editing = !!f.editId;
   if (f.status === "empty") {
     return `
-      <button class="btn ghost back" data-act="cancelAdd">‹ Closet</button>
-      <h1>Add clothes</h1>
+      ${backHeader("cancelAdd", "Add clothes")}
       <div class="card stack">
         <button class="btn wide" data-act="addTake">${ICONS.identify} Take a photo</button>
         <button class="btn secondary wide" data-act="addPick">${ICONS.photo} Choose from gallery</button>
@@ -483,8 +542,7 @@ function addScreen() {
   const draft = draftItem();
   const matches = draft ? findMatches(draft, items().filter((i) => i.id !== f.editId)) : [];
   return `
-    <button class="btn ghost back" data-act="cancelAdd">‹ ${editing ? "Back" : "Closet"}</button>
-    <h1>${editing ? "Edit details" : "Add clothes"}</h1>
+    ${backHeader("cancelAdd", editing ? "Edit details" : "Add clothes")}
     <div class="photo-wrap">
       <img id="addPhoto" class="big-photo photo-pick" src="${esc(f.photo)}" alt="Photo of the item. Tap to pick a color." data-act="tapAddPhoto">
       ${f.marker ? `<span class="marker" style="left:${f.marker.left}%;top:${f.marker.top}%"></span>` : ""}
@@ -783,6 +841,9 @@ function wheelPointer(e) {
 /* =========================================================
    5. SETTINGS
    ========================================================= */
+const splashMeaning = (v) => `${v}: plays for ${v <= 15 ? "even small changes, like red to dark red"
+  : v <= 40 ? "clear changes, like red to orange" : "only big changes, like red to blue"}`;
+
 function settingsScreen() {
   const st = S.data.settings;
   const preview = [rgb(220, 40, 40), rgb(40, 150, 60), rgb(139, 69, 19), rgb(255, 140, 0), rgb(40, 80, 200), rgb(150, 60, 160)];
@@ -792,15 +853,38 @@ function settingsScreen() {
   const check = (key, label) => `<label class="toggle-row"><input type="checkbox" data-act="settingCheck" data-key="${key}" ${st[key] ? "checked" : ""}> ${label}</label>`;
   return `
     <h1>Settings</h1>
-    <div class="card"><h2>Theme</h2>
-      ${radio("theme", "light", "Light", "")}${radio("theme", "dark", "Dark", "")}${radio("theme", "contrast", "High contrast", "Yellow text on black")}
+    <button class="btn secondary wide" data-act="showWelcome" style="margin-bottom:16px">Show the welcome again</button>
+    <div class="card"><h2>Preview</h2>
+      <p>Navy blue goes well with white and camel.</p>
     </div>
-    <div class="card"><h2>Text and motion</h2>
-      ${check("big", "Bigger text")}${check("bold", "Bold text")}${check("motion", "Animations")}
+    <div class="card"><h2>Theme</h2>
+      ${radio("theme", "light", "Light", "")}${radio("theme", "dark", "Dark", "")}${radio("theme", "contrast", "High contrast", "Yellow text on black")}${radio("theme", "glass", "Frosted glass", "See-through panels over soft colors")}
+    </div>
+    <div class="card"><h2>Text</h2>
+      <b>Size</b>
+      <div class="size-row">
+        <button class="btn secondary" data-act="textSize" data-step="-1" aria-label="Smaller text" ${st.scale <= 0.8 ? "disabled" : ""}><b>A−</b></button>
+        <span class="size-value" id="sizeValue">${Math.round(st.scale * 100)}%</span>
+        <button class="btn secondary" data-act="textSize" data-step="1" aria-label="Bigger text" ${st.scale >= 2 ? "disabled" : ""}><b style="font-size:1.35em">A+</b></button>
+      </div>
+      <input type="range" min="80" max="200" step="10" value="${Math.round(st.scale * 100)}" data-input="scale" aria-label="Text size">
+      ${check("bold", "Bold text")}
+      <b style="display:block;margin-top:10px">Letter casing</b>
+      ${radio("casing", "NORMAL", "Normal", "")}${radio("casing", "UPPER", "UPPERCASE", "")}${radio("casing", "LOWER", "lowercase", "")}
     </div>
     <div class="card"><h2>Color vision</h2>
       ${Object.entries(VISIONS).map(([k, v]) => radio("vision", k, v.label, v.description,
         `<span class="preview-row">${preview.map((c) => `<span class="swatch tiny" style="background:${css(simulateVision(c, k))}"></span>`).join("")}</span>`)).join("")}
+    </div>
+    <div class="card"><h2>Vibration</h2>
+      ${check("vibrate", "Vibrate when the color changes")}
+    </div>
+    <div class="card"><h2>Motion</h2>
+      ${check("motion", "Animations")}
+      ${st.motion ? `<b style="display:block;margin-top:10px">When to play the paint splash</b>
+        <p id="splashText">${splashMeaning(st.splashDifference)}</p>
+        <input type="range" min="5" max="80" step="5" value="${st.splashDifference}" data-input="splash" aria-label="When to play the paint splash">
+        ${st.splashDifference !== 30 ? `<button class="btn secondary" data-act="resetSplash">Reset to 30</button>` : ""}` : ""}
     </div>
     <div class="card stack">
       <h2>About this web version</h2>
@@ -810,9 +894,10 @@ function settingsScreen() {
         here the piece is found with a simpler method that works best on a plain background, and you choose the type yourself.
         The shopping check and wish list are only in the app.</p>
       <p class="small">Your clothes are saved only in this browser. Nothing is uploaded.</p>
-      <button class="btn secondary" data-act="showWelcome">Show the welcome again</button>
       <button class="btn danger" data-act="resetAll">Start over with the sample clothes</button>
-      <p class="small">Sample photos from Unsplash (Unsplash License).</p>
+      <p class="small">Sample photos from Unsplash (Unsplash License). Red polo photo by Stefanik,
+        <a href="https://commons.wikimedia.org/wiki/File:Crys_polo_Ysgol_Penweddig.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>,
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (logo covered).</p>
     </div>`;
 }
 
@@ -865,7 +950,11 @@ const ACTIONS = {
     const p = pointOnImage(e, el, S.identify.canvas);
     S.color = colorAt(S.identify.canvas, p.x, p.y);
     S.identify.marker = p;
-    render();
+    let mark = el.parentElement.querySelector(".marker");
+    if (!mark) { mark = document.createElement("span"); mark.className = "marker"; el.after(mark); }
+    mark.style.left = `${p.left}%`;
+    mark.style.top = `${p.top}%`;
+    updateIdentifyResult();
     speak(colorName(S.color));
   },
   pickColor(el) {
@@ -875,7 +964,9 @@ const ACTIONS = {
   speakColor() { speak(analyzeColor(S.color).description); },
 
   // Closet
-  filter(el) { S.view.filter = el.dataset.name; render(); },
+  filter(el) { S.view.filter = el.dataset.name; S.view.menuOpen = false; render(); },
+  sort(el) { S.view.sort = el.dataset.v; render(); },
+  toggleMenu() { S.view.menuOpen = !S.view.menuOpen; render(); },
   openItem(el) {
     stopCamera();
     S.tab = "closet";
@@ -965,6 +1056,12 @@ const ACTIONS = {
 
   // Settings
   setting(el) { S.data.settings[el.dataset.key] = el.value; saveData(); render(); },
+  textSize(el) {
+    const st = S.data.settings;
+    st.scale = Math.min(2, Math.max(0.8, Math.round((st.scale + 0.1 * el.dataset.step) * 10) / 10));
+    saveData(); render();
+  },
+  resetSplash() { S.data.settings.splashDifference = 30; saveData(); render(); },
   settingCheck(el) { S.data.settings[el.dataset.key] = el.checked; saveData(); render(); },
   showWelcome,
   closeWelcome() { S.data.welcomed = true; saveData(); closeDialog(); },
@@ -983,6 +1080,7 @@ const ACTIONS = {
 
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
+  if (S.view.menuOpen && !e.target.closest(".menu-wrap")) { S.view.menuOpen = false; render(); }   // tap outside closes the menu
   if (!el || el.type === "checkbox" || el.type === "radio") return;   // those use "change" below
   ACTIONS[el.dataset.act]?.(el, e);
 });
@@ -990,13 +1088,25 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const el = e.target;
   if ((el.type === "checkbox" || el.type === "radio") && el.dataset.act) ACTIONS[el.dataset.act]?.(el, e);
+  if (el.type === "range" && (el.dataset.input === "scale" || el.dataset.input === "splash")) render();   // after letting go of a slider
 });
 
 document.addEventListener("input", (e) => {
   const el = e.target;
   const key = el.dataset.input;
   if (!key) return;
-  if (key === "name") S.add.name = el.value;     // no redraw, so typing isn't interrupted
+  if (key === "name") S.add.name = el.value;
+  if (key === "scale") {
+    S.data.settings.scale = el.value / 100;
+    document.body.style.setProperty("--text-scale", S.data.settings.scale);
+    document.getElementById("sizeValue").textContent = `${el.value}%`;
+    saveData();
+  }
+  if (key === "splash") {
+    S.data.settings.splashDifference = +el.value;
+    document.getElementById("splashText").textContent = splashMeaning(+el.value);
+    saveData();
+  }     // no redraw, so typing isn't interrupted
   if (key === "hue") { wheelState.h = +el.value; updateWheel(); }
   if (key === "sat") { wheelState.s = el.value / 100; updateWheel(); }
   if (key === "val") { wheelState.v = el.value / 100; updateWheel(); }

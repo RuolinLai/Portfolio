@@ -46,6 +46,8 @@ const splash = { under: null, over: null, from: null, start: 0, running: false }
 /** Tells the paint block about the color being shown. Starts a splash if it's very different. */
 function splashColor(color) {
   if (!splash.over) { splash.under = splash.over = splash.from = color; return; }
+  // If the animation was stopped (e.g. the page was hidden), finish it now
+  if (splash.running && performance.now() - splash.start > 1600) { splash.running = false; splash.under = splash.over; }
   if (hex(color) === hex(splash.over)) return;
   const big = deltaE(toLab(color), toLab(splash.from)) > S.data.settings.splashDifference;
   if (motionOn() && big && !splash.running) {
@@ -125,6 +127,7 @@ function pourPath(ctx, w, bottom, t, maxWave) {
 }
 
 function drawSplashes(t = splash.running ? Math.min(1, (performance.now() - splash.start) / 1500) : 1) {
+  if (t >= 1 && splash.running) { splash.running = false; splash.under = splash.over; }
   document.querySelectorAll("canvas.splash").forEach((canvas) => drawSplash(canvas, t));
 }
 

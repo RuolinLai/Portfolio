@@ -414,7 +414,7 @@ const SAMPLES = [
   { file: "brown_bag.jpg", name: "Brown Bag", category: "BAGS", color: "#B4682E" },
 ];
 /** The photo used to try out "Add clothes" (it isn't in the closet). */
-const DEMO_PHOTO = "samples/striped_shirt.jpg";
+const DEMO_PHOTO = "samples/red_polo.jpg";
 
 function sampleItems() {
   const now = Date.now();
