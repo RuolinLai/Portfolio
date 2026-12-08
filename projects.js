@@ -180,6 +180,59 @@ const PROJECTS = [
       { type: "image", src: "media/space-farm/2.png", caption: "Control Room: resources on the left, the farm and orbit in the middle, equipment and alerts on the right." },
     ],
   },
+  {
+    id: "homework-splitter",
+    name: "Homework Splitter",
+    device: "laptop",
+    kind: "Website · Desktop app",
+    tagline: "One page per question, answered by hand.",
+    description:
+      "Homework Splitter turns a textbook PDF or Word assignment into one page per question. " +
+      "Type the questions you were assigned (like <i>#1, 4ef, 6-9</i>) and it finds each one automatically; " +
+      "you can move, resize or split the boxes if something is off. Then write your answers by hand " +
+      "with a pen tablet, with a pen, highlighter, eraser and lasso, and export everything as a single PDF. " +
+      "It runs entirely on your own computer: nothing is uploaded, and it works in English and Chinese.",
+    facts: [
+      ["Built with", "TypeScript · React · Vite · pdf.js · Tesseract.js"],
+      ["Desktop version", "Tauri (Rust)"],
+      ["Type", "Website · Desktop app"],
+    ],
+    github: "https://github.com/RuolinLai/HomeworkSplitter",
+    live: "https://ruolinlai.github.io/HomeworkSplitter/",
+    hint: "This is the real thing: upload a PDF and try it. Turn on mouse drawing if you don't have a pen tablet.",
+    screens: [],
+    media: [
+      { type: "video", src: "media/homework-splitter/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/homework-splitter/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
+      { type: "image", src: "media/homework-splitter/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
+    ],
+  },
+  {
+    id: "escape-room",
+    name: "Escape Room",
+    device: "laptop",
+    kind: "Game",
+    tagline: "A point-and-click puzzle game about escaping a locked room.",
+    description:
+      "You wake up in a dark, locked room. Look around all four walls, the ceiling and the floor, " +
+      "pick up items into your inventory and use them on things in the room: a key opens a cabinet, " +
+      "a wire fixes a broken circuit board, and connecting the circuit the right way brings the power back on. " +
+      "Find the code, type it into the door's keypad, and get out.",
+    facts: [
+      ["Built with", "Godot 4 · GDScript"],
+      ["In the browser", "Godot web export (WebAssembly)"],
+      ["Type", "Puzzle game"],
+    ],
+    github: "https://github.com/RuolinLai/EscapeRoom",
+    live: "apps/escape-room/index.html",
+    hint: "The real game, running in your browser: click to start, then use the arrows to look around.",
+    screens: [],
+    media: [
+      { type: "video", src: "media/escape-room/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/escape-room/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
+      { type: "image", src: "media/escape-room/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
+    ],
+  },
 ];
 
 /* =========================================================
@@ -363,7 +416,41 @@ function renderSelector(activeId) {
         <span class="num">${pad(i + 1)}</span>${p.name}
       </button>`
   ).join("");
+  showActiveTab();
 }
+
+/* ---------- picker scrolling: arrows + fades when the row is too long ---------- */
+const selectorWrap = document.getElementById("selectorWrap");
+let firstTabScroll = true;
+
+function updateSelectorEdges() {
+  const max = selector.scrollWidth - selector.clientWidth;
+  selectorWrap.classList.toggle("can-left", selector.scrollLeft > 2);
+  selectorWrap.classList.toggle("can-right", selector.scrollLeft < max - 2);
+}
+
+// slide the row so the chosen project sits in the middle (jumps there on first load)
+function showActiveTab() {
+  const tab = selector.querySelector("button.active");
+  if (tab) {
+    selector.scrollTo({
+      left: tab.offsetLeft - (selector.clientWidth - tab.offsetWidth) / 2,
+      behavior: firstTabScroll ? "instant" : "smooth",
+    });
+  }
+  firstTabScroll = false;
+  updateSelectorEdges();
+}
+
+selectorWrap.querySelectorAll(".sel-edge button").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    selector.scrollBy({ left: +btn.dataset.dir * selector.clientWidth * 0.6, behavior: "smooth" });
+  })
+);
+selector.addEventListener("scroll", updateSelectorEdges, { passive: true });
+window.addEventListener("resize", updateSelectorEdges);
+// fonts load late and change the row's width
+document.fonts?.ready.then(updateSelectorEdges);
 
 function renderProject(p) {
   const index = PROJECTS.indexOf(p);

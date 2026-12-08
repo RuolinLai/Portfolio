@@ -20,7 +20,19 @@
 
   <main class="pp-main">
     <!-- project picker: buttons are created by projects.js -->
-    <div class="selector" id="selector" role="tablist" aria-label="Choose a project"></div>
+    <div class="selector-wrap" id="selectorWrap">
+      <div class="sel-edge left">
+        <button type="button" data-dir="-1" aria-label="Scroll projects left">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>
+        </button>
+      </div>
+      <div class="selector" id="selector" role="tablist" aria-label="Choose a project"></div>
+      <div class="sel-edge right">
+        <button type="button" data-dir="1" aria-label="Scroll projects right">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
+        </button>
+      </div>
+    </div>
 
     <!-- device mockup + intro: filled in by projects.js -->
     <section class="showcase" id="showcase"></section>

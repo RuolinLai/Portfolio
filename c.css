@@ -760,13 +760,83 @@ body.lit .page {
 }
 
 /* ---------- project picker ---------- */
+/* one scrolling row; arrows + soft fades appear on a side only when there is more that way */
+.selector-wrap {
+  position: relative;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
 .selector {
+  position: relative;
   display: flex;
   gap: 40px;
   overflow-x: auto;
   scrollbar-width: none;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  scroll-behavior: smooth;
 }
+
+.selector::-webkit-scrollbar {
+  display: none;
+}
+
+/* the fade + arrow at each end */
+.sel-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 96px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.sel-edge.left {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(to right, #111 35%, rgba(17,17,17,0));
+}
+
+.sel-edge.right {
+  right: 0;
+  justify-content: flex-end;
+  background: linear-gradient(to left, #111 35%, rgba(17,17,17,0));
+}
+
+.selector-wrap.can-left .sel-edge.left,
+.selector-wrap.can-right .sel-edge.right {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sel-edge button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 50%;
+  background: #1a1a1a;
+  color: #ccc;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, transform 0.25s;
+}
+
+.sel-edge button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sel-edge button:hover {
+  color: #ffd600;
+  border-color: #ffd600;
+}
+
+.sel-edge.left button:hover { transform: translateX(-2px); }
+.sel-edge.right button:hover { transform: translateX(2px); }
 
 .selector button {
   display: flex;
@@ -774,7 +844,6 @@ body.lit .page {
   gap: 10px;
   flex-shrink: 0;
   padding: 18px 0;
-  margin-bottom: -1px;
   border: none;
   border-bottom: 2px solid transparent;
   background: none;
