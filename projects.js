@@ -224,7 +224,7 @@ const PROJECTS = [
       ["Type", "Puzzle game"],
     ],
     github: "https://github.com/RuolinLai/EscapeRoom",
-    live: "apps/escape-room/index.html",
+    live: "https://ruolinlai.github.io/EscapeRoom/",
     hint: "The real game, running in your browser: click to start, then use the arrows to look around.",
     screens: [],
     media: [
