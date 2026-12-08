@@ -1,5 +1,5 @@
 /* =========================================================
-   Color Closet (web version): moving pictures
+   Colour Closet (web version): moving pictures
    JavaScript copies of the app's ui/components/Motion.kt and the camera crosshair.
    ========================================================= */
 
@@ -25,8 +25,8 @@ function fastOutSlowIn(t) {
 }
 
 /* ---------- the paint splash ----------
-   A big block of color like a paint sample, with paint drips along the bottom.
-   When the color changes a lot:
+   A big block of colour like a paint sample, with paint drips along the bottom.
+   When the colour changes a lot:
    1. the new paint pours down from the top with a wavy edge,
    2. the drips get pushed longer by the new paint and settle back,
    3. one drip swells, lets go of a falling drop, and springs back up. */
@@ -43,7 +43,7 @@ const BLOCK_HEIGHT = 116, DRIP_SPACE = 44;
 // One splash state for the whole app (the card is redrawn often, the paint keeps going)
 const splash = { under: null, over: null, from: null, start: 0, running: false };
 
-/** Tells the paint block about the color being shown. Starts a splash if it's very different. */
+/** Tells the paint block about the colour being shown. Starts a splash if it's very different. */
 function splashColor(color) {
   if (!splash.over) { splash.under = splash.over = splash.from = color; return; }
   // If the animation was stopped (e.g. the page was hidden), finish it now
@@ -200,8 +200,8 @@ function drawSplash(canvas, t) {
 }
 
 /* ---------- the crosshair in the middle of the camera ----------
-   A ring filled with the color it sees (black + white edge shows on anything).
-   Around it, a rainbow ring slowly turns while the camera is live, and fills with the color when frozen. */
+   A ring filled with the colour it sees (black + white edge shows on anything).
+   Around it, a rainbow ring slowly turns while the camera is live, and fills with the colour when frozen. */
 const crosshair = { angle: 0, last: 0, pulseStart: 0 };
 
 function drawCrosshair(now) {
@@ -238,7 +238,7 @@ function drawCrosshair(now) {
   requestAnimationFrame(drawCrosshair);
 }
 
-/** The circle bounces and the screen flashes white when the color is frozen. */
+/** The circle bounces and the screen flashes white when the colour is frozen. */
 function freezeEffect() {
   if (!motionOn()) return;
   const cross = document.getElementById("crosshair");

@@ -1,5 +1,5 @@
 /* =========================================================
-   Color Closet (web version): the closet, matching and outfits
+   Colour Closet (web version): the closet, matching and outfits
    A JavaScript copy of the app's closet/ and weather/ logic
    (ClothingItem.kt, Matching.kt, Outfits.kt, Recommend.kt, Weather.kt, Samples.kt).
    An item looks like:
@@ -18,7 +18,7 @@ const CATEGORIES = {
 const CATEGORY_ORDER = Object.keys(CATEGORIES);
 
 const PATTERNS = {
-  SOLID: { label: "Plain", description: "One plain color, no pattern" },
+  SOLID: { label: "Plain", description: "One plain colour, no pattern" },
   STRIPES: { label: "Stripes", description: "Lines going one way" },
   CHECKS: { label: "Checks / plaid", description: "Lines crossing each other" },
   PRINT: { label: "Print", description: "Dots, flowers, logos or other prints" },
@@ -28,7 +28,7 @@ const isBusy = (pattern) => pattern !== "SOLID";
 
 const OCCASIONS = {
   SCHOOL: { label: "School", tip: "Comfortable pieces you can sit and move in all day." },
-  FORMAL: { label: "Formal", tip: "Plain pieces in calm colors like black, navy, white, gray or beige look the dressiest. Skip busy patterns." },
+  FORMAL: { label: "Formal", tip: "Plain pieces in calm colours like black, navy, white, gray or beige look the dressiest. Skip busy patterns." },
   SPORT: { label: "Sport", tip: "Stretchy, breathable clothes and sports shoes. Leave jewellery at home so it doesn't get lost or hurt you." },
   HOME: { label: "Home", tip: "Comfy clothes for staying in, like pajamas or loungewear." },
 };
@@ -39,18 +39,18 @@ const WARMTH = {
 };
 
 const MATCH_TYPES = {
-  NEUTRAL: { order: 0, label: "Neutral", reason: "Neutral colors go with almost everything." },
-  SAME_COLOR: { order: 1, label: "Same color family", reason: "Different shades of one color look calm and put together." },
-  ANALOGOUS: { order: 2, label: "Neighbors", reason: "Colors next to each other on the wheel blend nicely." },
-  COMPLEMENTARY: { order: 3, label: "Opposites", reason: "Opposite colors make each other stand out." },
-  TRIADIC: { order: 4, label: "Triangle", reason: "Colors evenly spaced on the wheel look playful and balanced." },
+  NEUTRAL: { order: 0, label: "Neutral", reason: "Neutral colours go with almost everything." },
+  SAME_COLOR: { order: 1, label: "Same colour family", reason: "Different shades of one colour look calm and put together." },
+  ANALOGOUS: { order: 2, label: "Neighbors", reason: "Colours next to each other on the wheel blend nicely." },
+  COMPLEMENTARY: { order: 3, label: "Opposites", reason: "Opposite colours make each other stand out." },
+  TRIADIC: { order: 4, label: "Triangle", reason: "Colours evenly spaced on the wheel look playful and balanced." },
 };
 
 /* ---------- describing an item ---------- */
 const typeLabel = (item) => CATEGORIES[item.category].singular;
 const patternLabel = (item) => PATTERNS[item.pattern].label;
 
-/** The color names on the item, main one first, like "Navy & White". */
+/** The colour names on the item, main one first, like "Navy & White". */
 function itemColorNames(item) {
   return [...new Set([item.color, ...item.extraColors].map(colorName))].join(" & ");
 }
@@ -90,9 +90,9 @@ function sameOccasion(a, b) {
   return a.occasions.some((o) => b.occasions.includes(o));
 }
 
-/* ---------- color rules (Matching.kt) ---------- */
+/* ---------- colour rules (Matching.kt) ---------- */
 
-/** Colors that work like neutrals in fashion: grays, black, white, beige/tan/camel/khaki, and navy. */
+/** Colours that work like neutrals in fashion: grays, black, white, beige/tan/camel/khaki, and navy. */
 function isFashionNeutral(c) {
   const hsv = toHsv(c);
   if (hsv.s < 0.15 || hsv.v < 0.15) return true;
@@ -106,7 +106,7 @@ function hueDistance(a, b) {
   return Math.min(d, 360 - d);
 }
 
-/** How two colors match ("NEUTRAL", "SAME_COLOR", ...), or null if they don't follow a color rule. */
+/** How two colours match ("NEUTRAL", "SAME_COLOR", ...), or null if they don't follow a colour rule. */
 function matchType(a, b) {
   if (isFashionNeutral(a) || isFashionNeutral(b)) return "NEUTRAL";
   const d = hueDistance(toHsv(a).h, toHsv(b).h);
@@ -120,7 +120,7 @@ function matchType(a, b) {
 /** About equally light or dark, so next to each other they can blur together. */
 const lowContrast = (a, b) => Math.abs(toLab(a).l - toLab(b).l) < 12;
 
-/** How two items match by color (the other colors on each must go too), or null. */
+/** How two items match by colour (the other colours on each must go too), or null. */
 function matchItems(a, b) {
   const main = matchType(a.color, b.color);
   if (!main) return null;
@@ -146,7 +146,7 @@ function findMatches(item, closet, suggestFrom = CATEGORY_ORDER) {
       CATEGORY_ORDER.indexOf(a.item.category) - CATEGORY_ORDER.indexOf(b.item.category));
 }
 
-/* ---------- color groups for the closet's color filter (ClosetListScreen.kt) ---------- */
+/* ---------- colour groups for the closet's colour filter (ClosetListScreen.kt) ---------- */
 const CLOSET_COLOR_GROUPS = ["Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Brown", "Black", "Gray", "White"];
 
 function colorGroup(color) {
@@ -270,7 +270,7 @@ function outfitReasons(outfit, vision = "TYPICAL") {
   const busy = items.find((i) => isBusy(i.pattern) && i.category !== "JEWELLERY");
   if (busy) lines.push(`Only one patterned piece (${patternLabel(busy).toLowerCase()}), so nothing clashes.`);
   const multi = items.find((i) => i.extraColors.length);
-  if (multi) lines.push(`The other colors in ${multi.name} (${multi.extraColors.map(colorName).join(", ")}) go with the rest too.`);
+  if (multi) lines.push(`The other colours in ${multi.name} (${multi.extraColors.map(colorName).join(", ")}) go with the rest too.`);
   const blur = pairs.find(([, a, b]) => bigPieces(a, b) && lowContrast(a.color, b.color));
   if (blur) {
     lines.push(`Tip: ${blur[1].name} and ${blur[2].name} are about as light or dark as each other, so they may blur together. ` +
@@ -280,7 +280,7 @@ function outfitReasons(outfit, vision = "TYPICAL") {
     const a = items[i], b = items[j];
     if (looksAlike(a.color, b.color, vision)) {
       lines.push(`Heads up: ${a.name} (${colorName(a.color)}) and ${b.name} (${colorName(b.color)}) ` +
-        "may look alike to you, but they are different colors.");
+        "may look alike to you, but they are different colours.");
       return lines;
     }
   }
@@ -323,7 +323,7 @@ function weatherTips(w) {
     COLD: "Cold: wear warm pieces and a jacket or coat.",
     COOL: "Cool: bring a light jacket or sweater.",
     MILD: "Mild: comfortable for most clothes, no jacket needed.",
-    HOT: "Hot: wear light, thin clothes. Light colors stay cooler than dark ones in the sun.",
+    HOT: "Hot: wear light, thin clothes. Light colours stay cooler than dark ones in the sun.",
   }[feel]];
   if (rainy) tips.push("Rain: take an umbrella or a waterproof jacket, and shoes that can get wet.");
   if (snowy) tips.push("Snow: wear boots with good grip.");
@@ -397,8 +397,8 @@ function fitReasons(outfit, occasion, weather) {
     if (clothes.length) {
       const avg = clothes.reduce((s, i) => s + toLab(i.color).l, 0) / clothes.length;
       const feel = weatherFeel(weather);
-      if (feel === "HOT" && avg >= 60) lines.push("Mostly light colors, which stay cooler in the sun.");
-      if (FEEL_ORDER.indexOf(feel) <= FEEL_ORDER.indexOf("COLD") && avg <= 45) lines.push("Mostly dark colors, which soak up the sun's warmth.");
+      if (feel === "HOT" && avg >= 60) lines.push("Mostly light colours, which stay cooler in the sun.");
+      if (FEEL_ORDER.indexOf(feel) <= FEEL_ORDER.indexOf("COLD") && avg <= 45) lines.push("Mostly dark colours, which soak up the sun's warmth.");
     }
   }
   return lines;

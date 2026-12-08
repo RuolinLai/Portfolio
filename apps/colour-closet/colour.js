@@ -1,9 +1,9 @@
 /* =========================================================
-   Color Closet (web version): colors
+   Colour Closet (web version): colours
    A JavaScript copy of the app's color/ folder
    (ColorMath.kt, ColorNames.kt, ColorAnalysis.kt, DominantColors.kt, ColorVision.kt),
-   so the web version names and matches colors exactly like the Android app.
-   A color is { r, g, b } with values 0..255.
+   so the web version names and matches colours exactly like the Android app.
+   A colour is { r, g, b } with values 0..255.
    ========================================================= */
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -35,7 +35,7 @@ function toHsv(c) {
 
 function fromHsv(h, s, v) {
   const hue = ((h % 360) + 360) % 360;
-  const c = v * s;                                   // chroma: how much "color" there is
+  const c = v * s;                                   // chroma: how much "colour" there is
   const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
   const m = v - c;
   const [r1, g1, b1] = [
@@ -45,13 +45,13 @@ function fromHsv(h, s, v) {
   return rgb(to255(r1), to255(g1), to255(b1));
 }
 
-/** Rotates the hue around the color wheel, keeping saturation and brightness. */
+/** Rotates the hue around the colour wheel, keeping saturation and brightness. */
 function rotateHue(c, degrees) {
   const hsv = toHsv(c);
   return fromHsv(hsv.h + degrees, hsv.s, hsv.v);
 }
 
-/* ---------- CMYK (printing colors), each 0..1 ---------- */
+/* ---------- CMYK (printing colours), each 0..1 ---------- */
 function toCmyk(c) {
   const rf = c.r / 255, gf = c.g / 255, bf = c.b / 255;
   const k = 1 - Math.max(rf, gf, bf);
@@ -59,7 +59,7 @@ function toCmyk(c) {
   return { c: (1 - rf - k) / (1 - k), m: (1 - gf - k) / (1 - k), y: (1 - bf - k) / (1 - k), k };
 }
 
-/* ---------- CIELAB: distances here match how different colors LOOK ---------- */
+/* ---------- CIELAB: distances here match how different colours LOOK ---------- */
 function channelToLinear(v255) {
   const v = v255 / 255;
   return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
@@ -72,7 +72,7 @@ function linearToChannel(linear) {
   return clamp(Math.round(s * 255), 0, 255);
 }
 
-/** How bright the color looks (0 = black, 1 = white). */
+/** How bright the colour looks (0 = black, 1 = white). */
 function relativeLuminance(c) {
   return 0.2126 * channelToLinear(c.r) + 0.7152 * channelToLinear(c.g) + 0.0722 * channelToLinear(c.b);
 }
@@ -88,12 +88,12 @@ function toLab(c) {
   return { l: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
 }
 
-/** "Delta E": how different two colors look. Under ~2.3 most people can't tell them apart. */
+/** "Delta E": how different two colours look. Under ~2.3 most people can't tell them apart. */
 function deltaE(a, b) {
   return Math.hypot(a.l - b.l, a.a - b.a, a.b - b.b);
 }
 
-/* ---------- color names people actually use for clothes (same list as the app) ---------- */
+/* ---------- colour names people actually use for clothes (same list as the app) ---------- */
 const COLOR_NAMES = [
   ["Black", 0, 0, 0], ["Charcoal", 54, 69, 79], ["Dark Gray", 90, 90, 90], ["Gray", 128, 128, 128],
   ["Light Gray", 200, 200, 200], ["White", 255, 255, 255], ["Ivory", 255, 255, 240], ["Cream", 255, 253, 208],
@@ -115,7 +115,7 @@ const COLOR_NAMES = [
   ["Orange", 255, 140, 0], ["Rust", 183, 65, 14],
 ].map(([name, r, g, b]) => ({ name, color: rgb(r, g, b), lab: toLab(rgb(r, g, b)) }));
 
-/** The name whose color looks most similar (smallest Delta E). */
+/** The name whose colour looks most similar (smallest Delta E). */
 function colorName(c) {
   const lab = toLab(c);
   let best = COLOR_NAMES[0], bestD = Infinity;
@@ -126,11 +126,11 @@ function colorName(c) {
   return best.name;
 }
 
-/* ---------- everything the app says about one color ---------- */
+/* ---------- everything the app says about one colour ---------- */
 function analyzeColor(c) {
   const hsv = toHsv(c);
   const lab = toLab(c);
-  // Very gray or very dark colors don't really have a hue, so they are "neutral".
+  // Very gray or very dark colours don't really have a hue, so they are "neutral".
   const temperature =
     hsv.s < 0.15 || hsv.v < 0.15 ? "Neutral" : hsv.h < 75 || hsv.h >= 300 ? "Warm" : "Cool";
   const lightness = lab.l >= 70 ? "Light" : lab.l <= 35 ? "Dark" : "Medium";
@@ -138,12 +138,12 @@ function analyzeColor(c) {
   const name = colorName(c);
   const complementary = rotateHue(c, 180);
 
-  let description = `${name} is a ${lightness.toLowerCase()}, ${saturation.toLowerCase()}, ${temperature.toLowerCase()} color. `;
+  let description = `${name} is a ${lightness.toLowerCase()}, ${saturation.toLowerCase()}, ${temperature.toLowerCase()} colour. `;
   if (temperature === "Neutral") {
-    description += "Neutral colors match almost anything, so they are easy to wear with bright pieces.";
+    description += "Neutral colours match almost anything, so they are easy to wear with bright pieces.";
   } else {
-    description += `Its complementary (opposite) color is ${colorName(complementary)}, which makes it stand out. ` +
-      "For a calm look, pair it with similar colors next to it on the wheel.";
+    description += `Its complementary (opposite) colour is ${colorName(complementary)}, which makes it stand out. ` +
+      "For a calm look, pair it with similar colours next to it on the wheel.";
   }
 
   return {
@@ -154,9 +154,9 @@ function analyzeColor(c) {
   };
 }
 
-/* ---------- main colors in a picture (DominantColors.kt) ----------
+/* ---------- main colours in a picture (DominantColors.kt) ----------
    data: RGBA bytes from canvas getImageData; mask: optional array of true/false per pixel.
-   Returns [{ color, share }] where share is the part of the item's pixels in that color. */
+   Returns [{ color, share }] where share is the part of the item's pixels in that colour. */
 function dominantColors(data, width, height, count = 4, mask = null) {
   const counts = new Int32Array(512);
   const sumR = new Float64Array(512), sumG = new Float64Array(512), sumB = new Float64Array(512);
@@ -181,7 +181,7 @@ function dominantColors(data, width, height, count = 4, mask = null) {
     if (n === 0 || result.length >= count) break;
     const color = rgb(Math.floor(sumR[bucket] / n), Math.floor(sumG[bucket] / n), Math.floor(sumB[bucket] / n));
     const lab = toLab(color);
-    // Skip colors that look nearly the same as one we already have
+    // Skip colours that look nearly the same as one we already have
     const same = result.find((r) => deltaE(toLab(r.color), lab) < 15);
     if (same) same.share += n / total;
     else result.push({ color, share: n / total });
@@ -265,14 +265,14 @@ function detectPattern(data, width, height, mask = null) {
 
 /* ---------- finding the item in the photo ----------
    The app uses Google ML Kit to cut the item out of the background. That isn't available on the web,
-   so this is a simpler version: it reads the background color from the edges of the photo and keeps
+   so this is a simpler version: it reads the background colour from the edges of the photo and keeps
    the pixels that look clearly different from it. Works best on a plain background, like the app asks. */
 function findItem(data, width, height) {
   const border = [];
   const step = Math.max(1, Math.floor(Math.min(width, height) / 40));
   for (let x = 0; x < width; x += step) { border.push(x); border.push((height - 1) * width + x); }
   for (let y = 0; y < height; y += step) { border.push(y * width); border.push(y * width + width - 1); }
-  // The common edge colors are the background (a wall and a door can be two colors)
+  // The common edge colours are the background (a wall and a door can be two colours)
   const bgLabs = dominantColors(
     Uint8ClampedArray.from(border.flatMap((i) => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2], 255])),
     border.length, 1, 3, new Array(border.length).fill(true),
@@ -306,9 +306,9 @@ function findItem(data, width, height) {
   return share < 0.03 || share > 0.92 ? null : mask;
 }
 
-/* ---------- kinds of color vision (ColorVision.kt; Machado, Oliveira & Fernandes 2009) ---------- */
+/* ---------- kinds of colour vision (ColorVision.kt; Machado, Oliveira & Fernandes 2009) ---------- */
 const VISIONS = {
-  TYPICAL: { label: "Typical color vision", description: "No changes.", matrix: null },
+  TYPICAL: { label: "Typical colour vision", description: "No changes.", matrix: null },
   PROTAN: {
     label: "Red-weak (protanopia)", description: "Reds look darker and can be mixed up with greens and browns.",
     matrix: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
@@ -321,10 +321,10 @@ const VISIONS = {
     label: "Blue-yellow (tritanopia)", description: "Blues can look like greens, and yellows like pinks or light grays.",
     matrix: [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.303900],
   },
-  MONOCHROMACY: { label: "No color (monochromacy)", description: "Only light and dark can be seen, no colors.", matrix: null },
+  MONOCHROMACY: { label: "No colour (monochromacy)", description: "Only light and dark can be seen, no colours.", matrix: null },
 };
 
-/** Roughly how a color looks with this kind of color vision. */
+/** Roughly how a colour looks with this kind of colour vision. */
 function simulateVision(c, vision) {
   if (vision === "TYPICAL") return c;
   const r = channelToLinear(c.r), g = channelToLinear(c.g), b = channelToLinear(c.b);
@@ -340,7 +340,7 @@ function simulateVision(c, vision) {
   );
 }
 
-/** True if two colors are clearly different, but probably look alike with this color vision. */
+/** True if two colours are clearly different, but probably look alike with this colour vision. */
 function looksAlike(a, b, vision) {
   if (vision === "TYPICAL") return false;
   const really = deltaE(toLab(a), toLab(b));

@@ -1,8 +1,8 @@
 /* =========================================================
-   Color Closet (web version): looks
-   Colors come from the app's theme (ui/theme/Color.kt).
+   Colour Closet (web version): looks
+   Colours come from the app's theme (ui/theme/Color.kt).
    Backgrounds are NEUTRAL GRAY on purpose: a tinted background changes
-   how people see the colors on top of it.
+   how people see the colours on top of it.
    ========================================================= */
 :root {
   --bg: #F6F6F6;
@@ -181,7 +181,7 @@ h2 { font-size: 1.4em; line-height: 1.3; font-weight: 400; margin-bottom: 10px; 
 .chip.on { background: var(--accent-soft); border-color: transparent; color: var(--text); }
 .chip .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); }
 
-/* ---------- color swatches ---------- */
+/* ---------- colour swatches ---------- */
 .swatch {
   width: 48px;
   height: 48px;
@@ -195,7 +195,7 @@ h2 { font-size: 1.4em; line-height: 1.3; font-weight: 400; margin-bottom: 10px; 
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .tag { padding: 6px 14px; border-radius: 999px; background: var(--surface2); font-size: 0.9em; font-weight: 500; }
 
-/* ---------- the color result: a paint sample with drips (motion.js) ---------- */
+/* ---------- the colour result: a paint sample with drips (motion.js) ---------- */
 .card.hero { padding: 0; overflow: hidden; }
 .card.hero canvas.splash { display: block; width: 100%; height: 160px; }
 .card.hero .hero-body { padding: 0 20px 20px; }
@@ -343,7 +343,7 @@ details.why { margin-top: 10px; }
 details.why summary { cursor: pointer; font-weight: 500; color: var(--accent); }
 details.why li { margin: 6px 0 0 18px; font-size: 0.92em; }
 
-/* ---------- color wheel ---------- */
+/* ---------- colour wheel ---------- */
 .wheel-wrap { display: grid; place-items: center; margin: 6px 0 14px; position: relative; }
 #wheel { width: min(280px, 80vw); height: auto; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: crosshair; }
 .slider { display: grid; grid-template-columns: 96px 1fr 40px; gap: 10px; align-items: center; margin: 10px 0; }
@@ -451,7 +451,7 @@ body.dark .tabbar { border: 1px solid var(--soft); box-shadow: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* ---------- Frosted glass theme (like the app's): see-through panels over a soft colorful background ---------- */
+/* ---------- Frosted glass theme (like the app's): see-through panels over a soft colourful background ---------- */
 body.glass {
   --bg: #DCD8F5;
   --surface: rgba(255,255,255,0.55);
@@ -507,7 +507,7 @@ body.glass .viewer { background: rgba(255,255,255,0.45); }
 body.contrast .round-btn { border: 2px solid #FF0; }
 body.glass .round-btn { border: 1px solid rgba(255,255,255,0.7); backdrop-filter: blur(18px); }
 
-/* ---------- labels: each kind has its own color AND icon, so they can be told apart without seeing colors (Tag.kt) ---------- */
+/* ---------- labels: each kind has its own colour AND icon, so they can be told apart without seeing colours (Tag.kt) ---------- */
 .tag { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px 5px 9px; white-space: nowrap; }
 .tag svg { width: 16px; height: 16px; flex-shrink: 0; }
 .tag .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.25); flex-shrink: 0; margin-right: 1px; }
@@ -537,7 +537,7 @@ body.bold, body.bold * { font-weight: 700 !important; }
 input[type=range] { width: 100%; height: 36px; accent-color: var(--accent); cursor: pointer; }
 .radio-row input { flex-shrink: 0; }
 
-/* sort chips and the color menu */
+/* sort chips and the colour menu */
 .sort-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .sort-row > b { min-width: 4.2em; }
 .sort-row .chips { margin: 0; }

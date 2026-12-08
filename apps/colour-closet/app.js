@@ -1,6 +1,6 @@
 /* =========================================================
-   Color Closet (web version): the screens
-   Five tabs like the Android app: Identify, Closet, Outfits, Color wheel, Settings.
+   Colour Closet (web version): the screens
+   Five tabs like the Android app: Identify, Closet, Outfits, Colour wheel, Settings.
    Everything is saved in this browser only (localStorage). Nothing is uploaded.
    ========================================================= */
 
@@ -33,7 +33,7 @@ function saveData() {
 /* ---------- everything the screens need to remember ---------- */
 const S = {
   tab: "identify",
-  color: rgb(0x1E, 0x3A, 0x8A),      // the color being looked at, shared by Identify and Color wheel
+  color: rgb(0x1E, 0x3A, 0x8A),      // the colour being looked at, shared by Identify and Colour wheel
   identify: { mode: "off", stream: null, frozen: false, photo: null, marker: null, canvas: null },
   view: { page: "list", id: null, filter: "all" },   // where we are inside the Closet tab
   add: null,                                        // the "Add clothes" form while it's open
@@ -86,7 +86,7 @@ function toCanvas(img, maxSide) {
   return c;
 }
 
-/** The color at one point (averaged over a small area to reduce noise), like Photos.colorAt. */
+/** The colour at one point (averaged over a small area to reduce noise), like Photos.colorAt. */
 function colorAt(canvas, x, y) {
   const radius = Math.max(2, Math.floor(canvas.width / 100));
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -132,7 +132,7 @@ function pickFile(input) {
 Object.assign(ICONS, { identify: ICONS.camera, outfits: ICONS.outfit, wheel: ICONS.palette, photo: ICONS.image, speak: ICONS.volume });
 
 const TABS = [
-  ["identify", "Identify"], ["closet", "Closet"], ["outfits", "Outfits"], ["wheel", "Color wheel"], ["settings", "Settings"],
+  ["identify", "Identify"], ["closet", "Closet"], ["outfits", "Outfits"], ["wheel", "Colour wheel"], ["settings", "Settings"],
 ];
 
 /* =========================================================
@@ -158,7 +158,7 @@ function render() {
   const key = [S.tab, S.view.page, S.view.id, !!S.add, S.add?.status].join("|");
   const newScreen = key !== lastScreen;
   lastScreen = key;
-  // keep sideways-scrolled rows (like the color chips) where they were
+  // keep sideways-scrolled rows (like the colour chips) where they were
   const scrolled = [...page.querySelectorAll(".chips.scroll")].map((el) => el.scrollLeft);
   page.innerHTML = screens[S.tab]();
   page.querySelectorAll(".chips.scroll").forEach((el, i) => { el.scrollLeft = scrolled[i] || 0; });
@@ -203,7 +203,7 @@ const backHeader = (act, title, extra = "") => `<div class="back-header">
 const OCCASION_ICONS = { SCHOOL: "occasion_school", FORMAL: "occasion_formal", SPORT: "occasion_sport", HOME: "occasion_home" };
 const WARMTH_ICONS = { LIGHT: "weather_sun", WARM: "weather_snow" };
 
-/** All the labels for one piece, each kind in its own color with its own icon (like the app's ItemTags). */
+/** All the labels for one piece, each kind in its own colour with its own icon (like the app's ItemTags). */
 function itemTags(item, small = false, showPlain = false) {
   const tag = (kind, text, icon) => `<span class="tag k-${kind}">${icon}${esc(text)}</span>`;
   const names = new Set();
@@ -223,7 +223,7 @@ function itemTags(item, small = false, showPlain = false) {
 }
 
 /* =========================================================
-   1. IDENTIFY: find out what a color is called
+   1. IDENTIFY: find out what a colour is called
    ========================================================= */
 function identifyScreen() {
   const id = S.identify;
@@ -234,7 +234,7 @@ function identifyScreen() {
   } else if (id.mode === "photo") {
     const ratio = Math.min(2, Math.max(0.6, id.canvas.width / id.canvas.height));
     viewer = `<div class="viewer photo-wrap" style="margin-bottom:12px;aspect-ratio:${ratio.toFixed(3)}">
-      <img id="identifyPhoto" class="photo-pick" src="${esc(id.photo)}" alt="Your photo. Tap a spot to hear its color." data-act="tapIdentifyPhoto">
+      <img id="identifyPhoto" class="photo-pick" src="${esc(id.photo)}" alt="Your photo. Tap a spot to hear its colour." data-act="tapIdentifyPhoto">
       ${id.marker ? `<span class="marker" style="left:${id.marker.left}%;top:${id.marker.top}%"></span>` : ""}
       <span class="badge">Tap a spot</span></div>`;
   } else {
@@ -242,13 +242,13 @@ function identifyScreen() {
   }
 
   const camButtons = id.mode === "camera"
-    ? `<button class="btn" data-act="freeze">${id.frozen ? "Resume camera" : "Freeze color"}</button>
+    ? `<button class="btn" data-act="freeze">${id.frozen ? "Resume camera" : "Freeze colour"}</button>
        <button class="btn secondary" data-act="cameraOff">Turn off camera</button>`
     : `<button class="btn" data-act="cameraOn">${ICONS.identify} Turn on camera</button>`;
   const photoButton = `<button class="btn secondary" data-act="identifyPhoto">${ICONS.photo} ${id.mode === "photo" ? "Another photo" : "Choose a photo"}</button>`;
 
   return `
-    <h1>Identify a color</h1>
+    <h1>Identify a colour</h1>
     ${viewer}
     <div class="pair">${camButtons}${id.mode === "camera" ? "" : photoButton}</div>
     <div class="row" style="margin:8px 0 14px">
@@ -273,12 +273,12 @@ function identifyResult() {
       <p>${esc(a.description)}</p>
       <div class="row" style="margin-top:10px">
         <button class="btn secondary" data-act="speakColor">${ICONS.speak} Read aloud</button>
-        <button class="btn ghost" data-act="tab" data-tab="wheel">Adjust on the color wheel</button>
+        <button class="btn ghost" data-act="tab" data-tab="wheel">Adjust on the colour wheel</button>
       </div>
       </div>
     </div>
     <div class="card">
-      <h2>Colors that go with it</h2>
+      <h2>Colours that go with it</h2>
       <div class="matches">
         ${colorButton(a.complementary, "Opposite")}
         ${a.analogous.map((c) => colorButton(c, "Neighbor")).join("")}
@@ -286,7 +286,7 @@ function identifyResult() {
       </div>
     </div>
     <div class="card bars">
-      <h2>What the color is made of</h2>
+      <h2>What the colour is made of</h2>
       ${bar("Red", a.color.r, 255, "#E53935")}${bar("Green", a.color.g, 255, "#43A047")}${bar("Blue", a.color.b, 255, "#1E88E5")}
       <p class="small" style="margin:10px 0 2px">For printing (CMYK, %)</p>
       ${bar("Cyan", cm.c * 100, 100, "#00ACC1")}${bar("Magenta", cm.m * 100, 100, "#D81B60")}
@@ -334,7 +334,7 @@ function attachCamera() {
   requestAnimationFrame(drawCrosshair);
   const small = document.createElement("canvas");
   let lastName = colorName(S.color);
-  // Read the color in the middle circle a few times a second
+  // Read the colour in the middle circle a few times a second
   cameraTimer = setInterval(() => {
     if (S.identify.frozen || !video.videoWidth) return;
     small.width = 64;
@@ -348,7 +348,7 @@ function attachCamera() {
   }, 250);
 }
 
-/** A point on the piece of clothing (not the background), to read a first color from. */
+/** A point on the piece of clothing (not the background), to read a first colour from. */
 function itemCenter(img, canvas) {
   const small = toCanvas(img, 128);
   const data = small.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, small.width, small.height).data;
@@ -403,11 +403,11 @@ function closetScreen() {
   return closetList();
 }
 
-/** Ways to sort the closet, like the app (sorting by color goes around the color wheel). */
+/** Ways to sort the closet, like the app (sorting by colour goes around the colour wheel). */
 const SORTS = {
   NEWEST: { label: "Newest", compare: (a, b) => b.addedAt - a.addedAt },
   COLOR: {
-    label: "Color",
+    label: "Colour",
     compare: (a, b) => {
       const x = toHsv(a.color), y = toHsv(b.color);
       return x.h - y.h || x.s - y.s || x.v - y.v;
@@ -448,13 +448,13 @@ function closetList() {
     <div class="sort-row"><b>Show</b>
       <div class="menu-wrap">
         <button class="menu-btn" data-act="toggleMenu" aria-haspopup="listbox" aria-expanded="${!!S.view.menuOpen}">
-          ${S.view.filter === "all" ? `<span class="dot all"></span>All colors`
+          ${S.view.filter === "all" ? `<span class="dot all"></span>All colours`
             : `<span class="dot" style="background:${css(COLOR_NAMES.find((x) => x.name === S.view.filter).color)}"></span>${esc(S.view.filter)}`}
           ${ICONS.expand}</button>
         ${S.view.menuOpen ? `<div class="menu" role="listbox">
           ${["all", ...names].map((n) => `<button class="menu-item ${S.view.filter === n ? "on" : ""}" role="option" aria-selected="${S.view.filter === n}" data-act="filter" data-name="${esc(n)}">
             <span class="dot ${n === "all" ? "all" : ""}" ${n === "all" ? "" : `style="background:${css(COLOR_NAMES.find((x) => x.name === n).color)}"`}></span>
-            ${n === "all" ? "All colors" : esc(n)}
+            ${n === "all" ? "All colours" : esc(n)}
             <span class="count">${n === "all" ? all.length : all.filter((i) => colorName(i.color) === n).length}</span></button>`).join("")}
         </div>` : ""}
       </div>
@@ -470,7 +470,7 @@ function closetOutfitsScreen() {
   return `
     ${backHeader("closetHome", "Outfit ideas")}
     ${outfits.length ? outfits.map((o, i) => outfitCard(o, i)).join("")
-      : `<div class="card"><h2>No outfits yet</h2><p class="small">To make an outfit, the closet needs a top and pants or a skirt (or a dress) whose colors go together.</p></div>`}`;
+      : `<div class="card"><h2>No outfits yet</h2><p class="small">To make an outfit, the closet needs a top and pants or a skirt (or a dress) whose colours go together.</p></div>`}`;
 }
 
 function detailScreen(item) {
@@ -498,9 +498,9 @@ function detailScreen(item) {
           <img src="${esc(m.item.photo)}" alt="">
           <span><b>${esc(m.item.name)}</b><br><span class="small">${MATCH_TYPES[m.type].label}: ${esc(MATCH_TYPES[m.type].reason)}</span>
           ${m.lowContrast ? `<br><span class="warn">Similar lightness: may blur together</span>` : ""}
-          ${looksAlike(item.color, m.item.color, vision()) ? `<br><span class="warn">May look like the same color to you</span>` : ""}</span>
+          ${looksAlike(item.color, m.item.color, vision()) ? `<br><span class="warn">May look like the same colour to you</span>` : ""}</span>
         </button>`).join("")
-      : `<p class="small">${items().length > 1 ? "Nothing in your closet matches by color yet." : "Add more clothes to see what goes with this."}</p>`}
+      : `<p class="small">${items().length > 1 ? "Nothing in your closet matches by colour yet." : "Add more clothes to see what goes with this."}</p>`}
     </div>
     <h2 style="margin:18px 0 10px">Outfit ideas with this</h2>
     ${outfits.length ? outfits.map((o, i) => outfitCard(o, i)).join("") : `<div class="card"><p class="small">No complete outfit with it yet.</p></div>`}`;
@@ -535,7 +535,7 @@ function addScreen() {
   }
   if (f.status === "working") {
     return `<h1>${editing ? "Edit details" : "Add clothes"}</h1>
-      <div class="card row"><span class="spinner"></span> Finding the item and its color…</div>`;
+      <div class="card row"><span class="spinner"></span> Finding the item and its colour…</div>`;
   }
 
   const autoName = `${colorName(f.main)} ${f.category ? CATEGORIES[f.category].singular : ""}`.trim();
@@ -544,19 +544,19 @@ function addScreen() {
   return `
     ${backHeader("cancelAdd", editing ? "Edit details" : "Add clothes")}
     <div class="photo-wrap">
-      <img id="addPhoto" class="big-photo photo-pick" src="${esc(f.photo)}" alt="Photo of the item. Tap to pick a color." data-act="tapAddPhoto">
+      <img id="addPhoto" class="big-photo photo-pick" src="${esc(f.photo)}" alt="Photo of the item. Tap to pick a colour." data-act="tapAddPhoto">
       ${f.marker ? `<span class="marker" style="left:${f.marker.left}%;top:${f.marker.top}%"></span>` : ""}
     </div>
     ${!editing ? `<p class="small" style="margin:-6px 0 12px">${f.foundItem
-      ? `Found the item in the photo. Its color is ${esc(colorName(f.main))}.`
-      : "Couldn't separate the item from the background, so the color is read from the middle of the photo. Tap the item to pick its color."}
+      ? `Found the item in the photo. Its colour is ${esc(colorName(f.main))}.`
+      : "Couldn't separate the item from the background, so the colour is read from the middle of the photo. Tap the item to pick its colour."}
       <button class="btn ghost" data-act="addPick" style="min-height:32px">Choose another</button></p>` : ""}
 
     <div class="card">
-      <h2>Color</h2>
+      <h2>Colour</h2>
       <div class="row"><span class="swatch" style="background:${css(f.main)}"></span>
         <div><b>${esc(colorName(f.main))}</b><div class="small">${hex(f.main)}</div></div></div>
-      ${f.others.length ? `<p class="small" style="margin:12px 0 4px"><b>Other colors on it</b></p>
+      ${f.others.length ? `<p class="small" style="margin:12px 0 4px"><b>Other colours on it</b></p>
         ${f.others.map((o, i) => `<label class="toggle-row"><input type="checkbox" data-act="toggleOther" data-i="${i}" ${o.on ? "checked" : ""}>
           <span class="swatch tiny" style="background:${css(o.color)}"></span>${esc(colorName(o.color))}</label>`).join("")}` : ""}
     </div>
@@ -608,7 +608,7 @@ function draftItem() {
   };
 }
 
-/** Looks at a new photo: finds the item, its colors and its pattern (like ItemScanner). */
+/** Looks at a new photo: finds the item, its colours and its pattern (like ItemScanner). */
 async function scanPhoto(src) {
   S.add.status = "working";
   render();
@@ -622,7 +622,7 @@ async function scanPhoto(src) {
     const f = S.add;
     f.foundItem = found.length > 0;
     f.main = colors[0].color;
-    // Other big colors on the piece (like stripes) start switched on; small ones start off
+    // Other big colours on the piece (like stripes) start switched on; small ones start off
     f.others = colors.slice(1).map((c) => ({ color: c.color, on: f.foundItem && c.share >= 0.2 }));
     f.detected = f.pattern = detectPattern(data, small.width, small.height, mask);
     f.canvas = toCanvas(img, 1280);
@@ -764,24 +764,24 @@ function setPlace(place) {
 }
 
 /* =========================================================
-   4. COLOR WHEEL: fine-tune a color
+   4. COLOUR WHEEL: fine-tune a colour
    ========================================================= */
 function wheelScreen() {
   const hsv = toHsv(S.color);
   const a = analyzeColor(S.color);
   return `
-    <h1>Color wheel</h1>
+    <h1>Colour wheel</h1>
     <div class="card">
-      <div class="wheel-wrap"><canvas id="wheel" width="560" height="560" aria-label="Color wheel"></canvas></div>
+      <div class="wheel-wrap"><canvas id="wheel" width="560" height="560" aria-label="Colour wheel"></canvas></div>
       <div class="result-head" id="wheelResult">${wheelResult()}</div>
     </div>
     <div class="card">
-      <h2>The 3 parts of a color</h2>
-      <div class="slider"><label for="sh">Which color</label><input id="sh" type="range" min="0" max="359" value="${Math.round(hsv.h)}" data-input="hue"><span id="vh">${Math.round(hsv.h)}°</span></div>
-      <div class="slider"><label for="ss">How colorful</label><input id="ss" type="range" min="0" max="100" value="${Math.round(hsv.s * 100)}" data-input="sat"><span id="vs">${Math.round(hsv.s * 100)}%</span></div>
+      <h2>The 3 parts of a colour</h2>
+      <div class="slider"><label for="sh">Which colour</label><input id="sh" type="range" min="0" max="359" value="${Math.round(hsv.h)}" data-input="hue"><span id="vh">${Math.round(hsv.h)}°</span></div>
+      <div class="slider"><label for="ss">How colourful</label><input id="ss" type="range" min="0" max="100" value="${Math.round(hsv.s * 100)}" data-input="sat"><span id="vs">${Math.round(hsv.s * 100)}%</span></div>
       <div class="slider"><label for="sv">How light</label><input id="sv" type="range" min="0" max="100" value="${Math.round(hsv.v * 100)}" data-input="val"><span id="vv">${Math.round(hsv.v * 100)}%</span></div>
     </div>
-    <div class="card"><h2>Colors that go with it</h2><div class="matches" id="wheelMatches">${wheelMatches(a)}</div></div>`;
+    <div class="card"><h2>Colours that go with it</h2><div class="matches" id="wheelMatches">${wheelMatches(a)}</div></div>`;
 }
 
 const wheelResult = () => `<span class="swatch big" style="background:${css(S.color)}"></span>
@@ -807,7 +807,7 @@ function drawWheel(fromColor = true) {
     img.data[i] = c.r; img.data[i + 1] = c.g; img.data[i + 2] = c.b; img.data[i + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
-  // where the current color is on the wheel
+  // where the current colour is on the wheel
   const angle = wheelState.h * Math.PI / 180;
   const mx = r + Math.cos(angle) * wheelState.s * r, my = r + Math.sin(angle) * wheelState.s * r;
   ctx.lineWidth = 6;
@@ -858,7 +858,7 @@ function settingsScreen() {
       <p>Navy blue goes well with white and camel.</p>
     </div>
     <div class="card"><h2>Theme</h2>
-      ${radio("theme", "light", "Light", "")}${radio("theme", "dark", "Dark", "")}${radio("theme", "contrast", "High contrast", "Yellow text on black")}${radio("theme", "glass", "Frosted glass", "See-through panels over soft colors")}
+      ${radio("theme", "light", "Light", "")}${radio("theme", "dark", "Dark", "")}${radio("theme", "contrast", "High contrast", "Yellow text on black")}${radio("theme", "glass", "Frosted glass", "See-through panels over soft colours")}
     </div>
     <div class="card"><h2>Text</h2>
       <b>Size</b>
@@ -872,12 +872,12 @@ function settingsScreen() {
       <b style="display:block;margin-top:10px">Letter casing</b>
       ${radio("casing", "NORMAL", "Normal", "")}${radio("casing", "UPPER", "UPPERCASE", "")}${radio("casing", "LOWER", "lowercase", "")}
     </div>
-    <div class="card"><h2>Color vision</h2>
+    <div class="card"><h2>Colour vision</h2>
       ${Object.entries(VISIONS).map(([k, v]) => radio("vision", k, v.label, v.description,
         `<span class="preview-row">${preview.map((c) => `<span class="swatch tiny" style="background:${css(simulateVision(c, k))}"></span>`).join("")}</span>`)).join("")}
     </div>
     <div class="card"><h2>Vibration</h2>
-      ${check("vibrate", "Vibrate when the color changes")}
+      ${check("vibrate", "Vibrate when the colour changes")}
     </div>
     <div class="card"><h2>Motion</h2>
       ${check("motion", "Animations")}
@@ -888,8 +888,8 @@ function settingsScreen() {
     </div>
     <div class="card stack">
       <h2>About this web version</h2>
-      <p class="small">Color Closet is an Android app. This web version was made so you can try it right here, in the browser.
-        The color names, matching rules and outfit ideas work the same way as in the app.</p>
+      <p class="small">Colour Closet is an Android app. This web version was made so you can try it right here, in the browser.
+        The colour names, matching rules and outfit ideas work the same way as in the app.</p>
       <p class="small">Some things are simpler: the app uses Google ML Kit to cut the piece out of the photo and guess its type;
         here the piece is found with a simpler method that works best on a plain background, and you choose the type yourself.
         The shopping check and wish list are only in the app.</p>
@@ -917,10 +917,10 @@ function closeDialog() {
 
 function showWelcome() {
   showDialog(`
-    <h1>Welcome to Color Closet!</h1>
-    <p class="small" style="margin-top:6px">This is the web version of my Android app for people who find colors hard to tell apart. Things to try:</p>
+    <h1>Welcome to Colour Closet!</h1>
+    <p class="small" style="margin-top:6px">This is the web version of my Android app for people who find colours hard to tell apart. Things to try:</p>
     <ul class="small">
-      <li><b>Identify</b>: point your camera at something, or tap a spot on a photo, to hear the color's name.</li>
+      <li><b>Identify</b>: point your camera at something, or tap a spot on a photo, to hear the colour's name.</li>
       <li><b>Closet</b>: some sample clothes are already in it. Tap one to see what goes with it, or add your own.</li>
       <li><b>Outfits</b>: get outfit ideas for where you're going and today's weather.</li>
     </ul>
@@ -1117,7 +1117,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !overlay.hidden) closeDialog();
 });
 
-// dragging on the color wheel
+// dragging on the colour wheel
 let wheelDragging = false;
 document.addEventListener("pointerdown", (e) => { if (e.target.id === "wheel") { wheelDragging = true; wheelPointer(e); } });
 document.addEventListener("pointermove", (e) => { if (wheelDragging && e.target.id === "wheel") wheelPointer(e); });

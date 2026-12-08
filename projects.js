@@ -98,16 +98,16 @@ const PROJECTS = [
     ],
   },
   {
-    id: "color-closet",
-    name: "Color Closet",
+    id: "colour-closet",
+    name: "Colour Closet",
     device: "phone",
     kind: "Android app",
-    tagline: "A closet app for people who find colors hard to tell apart.",
+    tagline: "A closet app for people who find colours hard to tell apart.",
     description:
-      "Color Closet helps people with color blindness or low vision get dressed with confidence. " +
-      "Point the camera at anything to hear its color's name, save your clothes with a photo, and see which pieces go together, " +
+      "Colour Closet helps people with colour blindness or low vision get dressed with confidence. " +
+      "Point the camera at anything to hear its colour's name, save your clothes with a photo, and see which pieces go together, " +
       "with plain-language reasons why. It suggests whole outfits for where you're going and today's weather, " +
-      "and warns you when two colors may look alike to you.<br><br>" +
+      "and warns you when two colours may look alike to you.<br><br>" +
       "The phone above runs a web version I made so you can try it here: it already has some sample clothes, " +
       "and you can add your own. Everything stays in your browser.",
     facts: [
@@ -115,15 +115,15 @@ const PROJECTS = [
       ["Web version", "HTML · CSS · JavaScript"],
       ["Focus", "Accessibility"],
     ],
-    github: "https://github.com/RuolinLai/AccessbilityProject",
-    live: "apps/color-closet/index.html",
+    github: "https://github.com/RuolinLai/ColourCloset",
+    live: "apps/colour-closet/index.html",
     hint: "A web version of the app: tap around, add clothes, or open the sample ones.",
-    screens: ["media/color-closet/screen1.png", "media/color-closet/screen2.png", "media/color-closet/screen3.png"],
+    screens: ["media/colour-closet/screen1.png", "media/colour-closet/screen2.png", "media/colour-closet/screen3.png"],
     media: [
-      { type: "video", src: "media/color-closet/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
-      { type: "image", src: "media/color-closet/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
-      { type: "image", src: "media/color-closet/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
-      { type: "image", src: "media/color-closet/3.png", caption: '<span class="todo">Caption for screenshot 3</span>' },
+      { type: "video", src: "media/colour-closet/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/colour-closet/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
+      { type: "image", src: "media/colour-closet/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
+      { type: "image", src: "media/colour-closet/3.png", caption: '<span class="todo">Caption for screenshot 3</span>' },
     ],
   },
   {
@@ -536,7 +536,7 @@ showcase.addEventListener("click", (e) => {
   }
 });
 
-// open the project named in the link (projects.html#color-closet), or the first one
+// open the project named in the link (projects.html#colour-closet), or the first one
 selectProject(location.hash.slice(1));
 
 window.addEventListener("hashchange", () => {
