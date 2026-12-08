@@ -11,6 +11,8 @@
    - live:      (optional) the address of the real running website.
                 If you fill this in, the laptop / phone shows the REAL site:
                 visitors can click, scroll and type in it.
+   - liveWidth: (optional) how wide the live site's screen is, in pixels,
+                before it is shrunk to fit (default 1280 laptop, 390 phone).
    - media:     demo videos and pictures shown when you scroll down.
                 { type: "video", src: "...", caption: "..." }
                 { type: "image", src: "...", caption: "..." }
@@ -32,11 +34,12 @@ const PROJECTS = [
       "and turns your sessions into focus stats and charts. It also uses AI analysis to " +
       "help spot patterns in how you work.",
     facts: [
-      ["Built with", "Java · Maven"],
+      ["Built with", "Java · JavaFX · Maven"],
       ["Status", "Prototype"],
     ],
     github: "https://github.com/RuolinLai/TimeTrace",
-    live: "",
+    live: "apps/timetrace/index.html",
+    hint: "A web demo of the JavaFX app, with sample data: start a task, then try Mark and Done.",
     screens: ["media/timetrace/screen1.png", "media/timetrace/screen2.png", "media/timetrace/screen3.png"],
     media: [
       { type: "video", src: "media/timetrace/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
@@ -123,6 +126,60 @@ const PROJECTS = [
       { type: "image", src: "media/color-closet/3.png", caption: '<span class="todo">Caption for screenshot 3</span>' },
     ],
   },
+  {
+    id: "kana-trainer",
+    name: "Japanese Kana Trainer",
+    device: "laptop",
+    kind: "Website",
+    tagline: "Learn hiragana and katakana by writing them.",
+    description:
+      "A web app for learning Japanese kana. Click any kana in the chart to hear it and watch its " +
+      "stroke order being drawn, then try writing it yourself: the app recognises your handwriting " +
+      "and tells you which kana it looks like. There are writing and multiple-choice quizzes, and a " +
+      "mistakes notebook remembers what you get wrong and what you mix it up with, so you can practise just those.",
+    facts: [
+      ["Built with", "HTML · CSS · JavaScript"],
+      ["Stroke data", "KanjiVG"],
+      ["Type", "Website"],
+    ],
+    github: "https://github.com/RuolinLai/JapaneseKanaTrainer",
+    live: "https://ruolinlai.github.io/JapaneseKanaTrainer/",
+    hint: "This is the real thing: click a kana, or try writing one with your mouse.",
+    screens: [],
+    media: [
+      { type: "video", src: "media/kana-trainer/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/kana-trainer/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
+      { type: "image", src: "media/kana-trainer/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
+    ],
+  },
+  {
+    id: "space-farm",
+    name: "Space Farm Simulator",
+    device: "laptop",
+    kind: "Desktop app",
+    tagline: "Keep a farm alive on a space station.",
+    description:
+      "A simulator of a closed-loop hydroponic farm aboard a space station. You design the mission " +
+      "(crops, number of plants, growth speed, automation and risk tolerance), then run it from a control room: " +
+      "watch water, nutrients, O₂ and CO₂, follow the orbital day and night cycle, repair failing pumps and fans, " +
+      "and react to solar flares, micrometeorites and CO₂ spikes before life support goes red. " +
+      "Every system is linked: a broken pump stops the plants growing, and fewer plants means less oxygen.",
+    facts: [
+      ["Built with", "Java · Swing"],
+      ["In the browser", "CheerpJ (Java on WebAssembly)"],
+      ["Type", "Simulation"],
+    ],
+    github: "https://github.com/RuolinLai/Space-Farming-Simulator",
+    live: "apps/space-farm/index.html",
+    liveWidth: 1400, // the Control Room window is 1280 × 820, so give it a slightly bigger screen
+    hint: "The real Java program, running in your browser: design a mission, then launch it.",
+    screens: ["media/space-farm/screen1.png", "media/space-farm/screen2.png"],
+    media: [
+      { type: "video", src: "media/space-farm/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/space-farm/1.png", caption: "Mission Design: choose crops and tune the farm before launch." },
+      { type: "image", src: "media/space-farm/2.png", caption: "Control Room: resources on the left, the farm and orbit in the middle, equipment and alerts on the right." },
+    ],
+  },
 ];
 
 /* =========================================================
@@ -160,7 +217,7 @@ function watchMedia(root) {
 
 /* ---------- what's inside the device screen ---------- */
 function liveHTML(p) {
-  return `<iframe src="${p.live}" title="${p.name}: live" data-width="${VIRTUAL_WIDTH[p.device]}" allow="camera; microphone; fullscreen; clipboard-write; geolocation"></iframe>`;
+  return `<iframe src="${p.live}" title="${p.name}: live" data-width="${p.liveWidth || VIRTUAL_WIDTH[p.device]}" allow="camera; microphone; fullscreen; clipboard-write; geolocation"></iframe>`;
 }
 
 function carouselHTML(p) {
@@ -333,7 +390,7 @@ function renderProject(p) {
         </dl>
         <div class="info-links">
           <a class="text-link" href="${p.github}" target="_blank" rel="noopener">View on GitHub ↗</a>
-          ${p.live ? `<a class="text-link" href="${p.live}" target="_blank" rel="noopener">${p.device === "phone" ? "Open the web version" : "Open live site"} ↗</a>` : ""}
+          ${p.live ? `<a class="text-link" href="${p.live}" target="_blank" rel="noopener">${p.device === "phone" || p.liveWidth ? "Open the web version" : "Open live site"} ↗</a>` : ""}
           <a class="text-link muted" href="#demo" data-scroll-demo>See the demo ↓</a>
         </div>
       </div>

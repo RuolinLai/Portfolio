@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimeTrace · Web demo</title>
+  <!--
+    A web demo of TimeTrace. The real app is a JavaFX desktop program
+    (https://github.com/RuolinLai/TimeTrace); JavaFX cannot run in a browser,
+    so its screens are rebuilt here in HTML with the same layout and colours.
+    The charts start with sample data, and the AI replies are pre-written.
+  -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="desktop">
+    <p class="demo-badge">Web demo · sample data · the real app is JavaFX</p>
+    <p class="widget-hint" id="widgetHint" hidden>The main window closes while you work.<br>Drag the widget to move it · scroll on it to resize.</p>
+
+    <!-- ============ main window (menu.fxml, 979 × 639) ============ -->
+    <div class="stage" id="mainStage">
+      <div class="window" id="mainWindow">
+        <div class="titlebar">
+          <span class="app-icon" aria-hidden="true"></span>TimeTrace
+          <span class="win-btns" aria-hidden="true"><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span>
+        </div>
+        <div class="menu-root">
+          <nav class="menu">
+            <button type="button" data-go="home">Home</button>
+            <hr>
+            <button type="button" data-go="analysis">Analysis</button>
+            <hr>
+            <button type="button" data-go="setting">Setting</button>
+          </nav>
+
+          <div class="content">
+            <!-- home.fxml -->
+            <section class="screen pane" id="home">
+              <h1 class="title">Home</h1>
+              <h2 class="subtitle">Today's work</h2>
+              <div class="grid-scroll">
+                <table class="grid" id="homeGrid">
+                  <thead><tr><th>Task name</th><th>Total time spent</th><th>Focus rate</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <button type="button" class="btn start-btn" id="startBtn">Start to Work!</button>
+            </section>
+
+            <!-- start_task.fxml -->
+            <section class="screen pane inset" id="start_task" hidden>
+              <h1 class="title">Let's start!</h1>
+              <p class="error" id="startError" hidden></p>
+              <p class="big-label" id="startLabel">Task name：</p>
+              <div class="start-step" id="stepName">
+                <input class="field name-field" id="taskName" type="text" autocomplete="off" aria-label="Task name">
+              </div>
+              <div class="start-step" id="stepTime" hidden>
+                <input class="field num-field" id="inputHour" type="text" inputmode="numeric" aria-label="Hours">
+                <span class="big-label unit">h</span>
+                <input class="field num-field" id="inputMin" type="text" inputmode="numeric" aria-label="Minutes">
+                <span class="big-label unit">min</span>
+              </div>
+              <p class="enter-hint">press <kbd>Enter</kbd> to continue</p>
+            </section>
+
+            <!-- task_done.fxml -->
+            <section class="screen pane scroll" id="task_done" hidden>
+              <div class="inset done-card">
+                <div class="done-head">
+                  <h2 class="task-name" id="doneName">Task name</h2>
+                  <span class="title">Done!</span>
+                </div>
+                <ul class="done-stats" id="doneStats"></ul>
+                <div class="chart" id="donePie"></div>
+              </div>
+            </section>
+
+            <!-- analysis.fxml -->
+            <section class="screen pane scroll" id="analysis" hidden>
+              <div class="analysis-inner">
+                <div class="analysis-top">
+                  <input type="date" class="date-picker" id="datePicker" aria-label="Date">
+                  <p class="focus-rate" id="overallFocus">Overall focus rate: 0.99</p>
+                </div>
+                <div class="grid-scroll analysis-grid">
+                  <table class="grid" id="analysisGrid">
+                    <thead><tr><th>Task name</th><th class="small">Total distracted time</th><th>Total time spent</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="chart" id="analysisBar"></div>
+                <p class="insight" id="longestLabel"></p>
+                <div class="chart" id="analysisPie"></div>
+                <div class="ask-row">
+                  <p class="insight">Wanna further discussed about your time management?</p>
+                  <button type="button" class="btn" id="askAiBtn">Ask AI</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- setting.fxml -->
+            <section class="screen pane" id="setting" hidden>
+              <h1 class="title">Setting （press enter to confirm)</h1>
+              <div class="setting-row">
+                <label for="inputInterval">Check-in interval: </label>
+                <input class="field set-field" id="inputInterval" type="text" inputmode="decimal">
+                <span>min</span>
+              </div>
+              <div class="setting-row">
+                <label for="inputVolume">Sound effect volume: </label>
+                <input class="field set-field" id="inputVolume" type="text" inputmode="numeric">
+                <span>%</span>
+              </div>
+              <p class="setting-note">In this demo the check-in comes every 0.5 min so you can see it quickly. The desktop app starts at 10 min.</p>
+              <p class="error setting-msg" id="settingError" hidden></p>
+              <p class="success setting-msg" id="settingSuccess" hidden>Successfully saved!</p>
+            </section>
+
+            <!-- AIchat.fxml -->
+            <section class="screen pane inset chat" id="aichat" hidden>
+              <div class="chat-scroll" id="chatScroll"><div class="chat-list" id="chatList"></div></div>
+              <div class="chat-chips" id="chatChips"></div>
+              <form class="chat-input" id="chatForm">
+                <input type="text" id="chatInput" placeholder="Ask anything" autocomplete="off" aria-label="Message">
+                <button type="submit" class="send-btn" id="sendBtn">send</button>
+              </form>
+              <p class="chat-note">Demo replies are written from the sample data. The desktop app sends your records to a real AI model.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ floating widget (widget.fxml, 300 × 300) ============ -->
+    <div class="widget" id="widget" hidden>
+      <div class="w-group" id="wStopwatch">
+        <p class="w-name" id="wTaskName">Task name</p>
+        <p class="w-clock" id="wClock">00 h 00 min 00 s</p>
+        <p class="w-start" id="wStart">start at: 99:99</p>
+        <button type="button" class="w-btn blue" id="markBtn">Mark</button>
+        <button type="button" class="w-btn green" id="doneBtn">Done</button>
+      </div>
+
+      <div class="w-group" id="wReminder" hidden>
+        <p class="w-question">Are you still working?</p>
+        <button type="button" class="w-btn green" id="yesBtn">Yes!</button>
+        <button type="button" class="w-btn red" id="noBtn">No...</button>
+      </div>
+
+      <div class="w-group" id="wWhat" hidden>
+        <p class="w-question small">What happened?</p>
+        <input class="w-combo" id="whatInput" list="reasons" placeholder="( •́ _ •̀)？" autocomplete="off" aria-label="What happened">
+        <datalist id="reasons"></datalist>
+        <button type="button" class="w-btn green" id="confirmBtn">confirm</button>
+      </div>
+
+      <div class="w-group" id="wDistracted" hidden>
+        <p class="w-name">Not working</p>
+        <p class="w-clock red" id="wDClock">00 h 00 min 00 s</p>
+        <p class="w-start orange" id="wDStart">start at: 99:99</p>
+        <button type="button" class="w-btn blue wide" id="returnBtn">return to work</button>
+      </div>
+    </div>
+
+    <div class="tooltip" id="tooltip" hidden></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

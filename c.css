@@ -28,6 +28,13 @@ body.locked {
   overflow: hidden;
 }
 
+/* j.js adds this for a moment when it restores the lamp, so nothing animates in */
+body.no-anim *,
+body.no-anim *::before,
+body.no-anim *::after {
+  transition: none !important;
+}
+
 button,input,a {
   font: inherit;
 }
@@ -257,12 +264,11 @@ button,input,a {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
-  transition: transform 0.35s cubic-bezier(0.2,0.8,0.2,1);
+  /* no CSS transition: j.js moves the handle and the string together every frame */
 }
 
 .string-handle.dragging {
   cursor: grabbing;
-  transition: none;
 }
 
 /* ---------- right side: text lit by the lamp ---------- */
@@ -474,6 +480,21 @@ body.lit .page {
 
 .about-text .facts {
   margin-top: 36px;
+}
+
+/* the short intro on the home page */
+.intro-text {
+  max-width: 640px;
+  margin-bottom: 32px;
+}
+
+/* about.html: same dark background as when the lamp is on */
+.about-page {
+  background: #111;
+}
+
+.about-page .section {
+  border-top: none;
 }
 
 /* placeholder text you still need to replace */

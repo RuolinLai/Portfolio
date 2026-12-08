@@ -10,6 +10,10 @@ const MAX_PULL = 90;
 
 /* ---------- lamp on / off ---------- */
 function setLamp(isOn) {
+  // remember it for this visit, so coming back from About / Projects keeps the same light
+  // (sessionStorage is cleared when the tab is closed, so a new visit starts in the dark)
+  sessionStorage.setItem("lampOn", isOn ? "1" : "0");
+
   room.classList.toggle("on", isOn);
   document.body.classList.toggle("lit", isOn);
 
@@ -150,6 +154,16 @@ const fadeObserver = new IntersectionObserver(
 );
 
 document.querySelectorAll(".fade").forEach((el) => fadeObserver.observe(el));
+
+/* ---------- coming back from another tab: turn the lamp back on if it was on ---------- */
+if (sessionStorage.getItem("lampOn") === "1") {
+  // switch it on instantly, without replaying the "turning on" animation
+  document.body.classList.add("no-anim");
+  setLamp(true);
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => document.body.classList.remove("no-anim"))
+  );
+}
 
 /* ---------- arriving from another page with a link like index.html#about ---------- */
 const startTarget = location.hash && document.querySelector(location.hash);

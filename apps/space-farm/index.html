@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Farm Simulator · Running in the browser</title>
+  <!--
+    The real Java (Swing) program, unchanged, running in the browser with CheerpJ
+    (a Java virtual machine made of WebAssembly: https://cheerpj.com).
+    spacefarm.jar is built from the project's own source with:
+      javac --release 17 -encoding UTF-8 -d classes src/spacefarm/*.java
+      jar --create --file spacefarm.jar --main-class spacefarm.SpaceFarmSimulator -C classes .
+  -->
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; }
+    /* the Java window is drawn on top of the loading text and covers it once it appears */
+    #display { position: fixed; inset: 0; z-index: 1; }
+    #loading {
+      position: fixed; inset: 0; display: grid; place-content: center; gap: 10px;
+      color: #9fb3c8; font: 15px/1.5 Consolas, "Courier New", monospace; text-align: center;
+      pointer-events: none;
+    }
+    #loading b { color: #5ee6a8; font-size: 18px; letter-spacing: .08em; }
+  </style>
+</head>
+<body>
+  <div id="display"></div>
+  <div id="loading">
+    <b>SPACE FARM SIMULATOR</b>
+    <span>Starting Java in your browser…</span>
+    <small>The first visit takes about 15 seconds, then it's faster.</small>
+  </div>
+
+  <script type="module">
+    const loading = document.getElementById("loading");
+    try {
+      await cheerpjInit({ version: 17, status: "none" });
+      cheerpjCreateDisplay(-1, -1, document.getElementById("display"));
+      // "/app" + the jar's address on this server, so it works locally and on GitHub Pages
+      const jar = "/app" + decodeURIComponent(new URL("spacefarm.jar", location.href).pathname);
+      await cheerpjRunJar(jar);
+    } catch (err) {
+      loading.querySelector("span").textContent = "Sorry, the simulator could not start in this browser.";
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
