@@ -233,6 +233,59 @@ const PROJECTS = [
       { type: "image", src: "media/escape-room/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
     ],
   },
+  {
+    id: "weather-widget",
+    name: "Weather Forecast Widget",
+    device: "laptop",
+    kind: "Desktop app",
+    tagline: "A little weather buddy that sits on your desktop.",
+    description:
+      "A small see-through widget that stays on top of your other windows and shows the current weather " +
+      "as an animated picture, with the temperature and a matching background sound (rain, snow or a sunny day). " +
+      "Drag it anywhere and scroll to resize it. Right-click to refresh, change the city, adjust the volume, " +
+      "or open the full forecast: hour-by-hour and day-by-day cards with the \"feels like\" temperature. " +
+      "You can also ask an AI questions like \"Do I need an umbrella today?\" and it answers using the real forecast. " +
+      "The weather updates itself every half hour.",
+    facts: [
+      ["Built with", "Java · JavaFX · Maven"],
+      ["Weather data", "Open-Meteo"],
+      ["AI", "LangChain4j · Llama 3.1 (Groq)"],
+      ["Type", "Desktop widget"],
+    ],
+    github: "https://github.com/RuolinLai/WeatherForecastWidget",
+    screens: ["media/weather-widget/screen1.png", "media/weather-widget/screen2.png"],
+    media: [
+      { type: "video", src: "media/weather-widget/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/weather-widget/1.png", caption: '<span class="todo">Caption for screenshot 1</span>' },
+      { type: "image", src: "media/weather-widget/2.png", caption: '<span class="todo">Caption for screenshot 2</span>' },
+    ],
+  },
+  {
+    id: "led-song-player",
+    name: "LED Song Player",
+    device: "laptop",
+    kind: "Arduino project",
+    tagline: "A tiny karaoke machine: music, lyrics and lights.",
+    description:
+      "An Arduino karaoke player. Choose a song (Jingle Bells or Call Me Maybe), and a buzzer plays the melody " +
+      "while the lyrics scroll across an LCD screen in time with the music. Seven LEDs light up to show each note, " +
+      "one for each of do, re, mi, fa, so, la and ti. When a song ends you can play another one.<br><br>" +
+      "The songs and lyrics are stored in flash memory so the Arduino doesn't run out of RAM, and the program uses " +
+      "<i>millis()</i> instead of delays, so the music, lyrics and lights all run at the same time. " +
+      "New songs can be added just by typing in their notes and lyrics.",
+    facts: [
+      ["Built with", "Arduino · C++"],
+      ["Hardware", "Buzzer · 16×2 I²C LCD · 7 LEDs"],
+      ["Type", "Electronics"],
+    ],
+    github: "https://github.com/RuolinLai/LEDSongPlayer",
+    screens: ["media/led-song-player/screen1.png", "media/led-song-player/screen2.png"],
+    media: [
+      { type: "video", src: "media/led-song-player/demo.mp4", caption: '<span class="todo">What the demo video shows</span>' },
+      { type: "image", src: "media/led-song-player/1.png", caption: '<span class="todo">Caption for photo 1</span>' },
+      { type: "image", src: "media/led-song-player/2.png", caption: '<span class="todo">Caption for photo 2</span>' },
+    ],
+  },
 ];
 
 /* =========================================================
