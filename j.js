@@ -8,27 +8,33 @@ const STRING_LENGTH = 80;   // matches the path "M 0 0 L 0 80" and handle top (4
 const PULL_THRESHOLD = 40;  // how far down you must pull to toggle the lamp
 const MAX_PULL = 90;
 
-/* ---------- lamp on / off ---------- */
-function setLamp(isOn) {
-  // remember it for this visit, so coming back from About / Projects keeps the same light
-  // (sessionStorage is cleared when the tab is closed, so a new visit starts in the dark)
-  sessionStorage.setItem("lampOn", isOn ? "1" : "0");
+/* ---------- three moods ----------
+   dark:  you just walked in, it's night and the lamp is off (no scrolling yet)
+   night: the lamp is on (dark page + fireflies)
+   day:   the lamp is off because the sun is up (cream page, no fireflies)
+   The first pull goes dark → night; after that each pull swaps night ↔ day. */
+let mode = "dark";
 
-  room.classList.toggle("on", isOn);
-  document.body.classList.toggle("lit", isOn);
+function setMode(next) {
+  mode = next;
+  // remember it for this visit, so About / Projects and coming back keep the same mood
+  // (sessionStorage is cleared when the tab is closed, so a new visit starts at the door)
+  sessionStorage.setItem("mode", next);
 
-  if (isOn) {
-    // light is on: show the nav bar and let the visitor scroll
-    document.body.classList.remove("locked");
-  } else {
-    // light is off: jump back to the lamp and lock scrolling again
+  room.classList.toggle("on", next === "night");
+  document.body.classList.toggle("lit", next !== "dark");
+  document.documentElement.classList.toggle("day", next === "day");
+
+  if (next === "dark") {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.body.classList.add("locked");
+  } else {
+    document.body.classList.remove("locked");
   }
 }
 
 function toggleLamp() {
-  setLamp(!room.classList.contains("on"));
+  setMode(mode === "night" ? "day" : "night");
 }
 
 /* ---------- string drawing ---------- */
@@ -155,20 +161,77 @@ const fadeObserver = new IntersectionObserver(
 
 document.querySelectorAll(".fade").forEach((el) => fadeObserver.observe(el));
 
-/* ---------- coming back from another tab: turn the lamp back on if it was on ---------- */
-if (sessionStorage.getItem("lampOn") === "1") {
-  // switch it on instantly, without replaying the "turning on" animation
+/* ---------- opening: push the door, then a thought in the dark ---------- */
+const doorIntro = document.getElementById("doorIntro");
+const thoughts = document.querySelectorAll("#thoughts p");
+
+function showThoughts() {
+  thoughts.forEach((line, i) => setTimeout(() => line.classList.add("show"), 400 + i * 1500));
+  // after the last line, point at the lamp string
+  setTimeout(() => document.body.classList.add("ready"), 400 + thoughts.length * 1500);
+}
+
+function playIntro() {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let finished = false;
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    doorIntro.classList.add("gone");
+    setTimeout(() => doorIntro.remove(), 700);
+    showThoughts();
+  }
+
+  // the visitor pushes the door themselves: click it (or press Enter / Space)
+  function push() {
+    if (doorIntro.classList.contains("turn")) return;
+    if (reduceMotion) {
+      finish();
+      return;
+    }
+    doorIntro.classList.add("turn");                          // press the handle
+    setTimeout(() => doorIntro.classList.add("open"), 300);   // the door swings in
+    setTimeout(() => doorIntro.classList.add("enter"), 1300); // walk through it
+    setTimeout(finish, 2200);
+  }
+
+  doorIntro.addEventListener("click", push);
+  doorIntro.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      push();
+    }
+  });
+  doorIntro.focus();
+}
+
+/* ---------- where to start ---------- */
+const savedMode = sessionStorage.getItem("mode");
+const startTarget = location.hash && document.querySelector(location.hash);
+
+function setModeInstantly(next) {
+  // no fade-in animations when coming back to a page
   document.body.classList.add("no-anim");
-  setLamp(true);
+  setMode(next);
   requestAnimationFrame(() =>
     requestAnimationFrame(() => document.body.classList.remove("no-anim"))
   );
 }
 
-/* ---------- arriving from another page with a link like index.html#about ---------- */
-const startTarget = location.hash && document.querySelector(location.hash);
+if (savedMode === "night" || savedMode === "day") {
+  // coming back from About / Projects: keep the same mood, skip the door
+  doorIntro.remove();
+  setModeInstantly(savedMode);
+} else if (startTarget && startTarget.closest(".page")) {
+  // arriving with a link like index.html#projects: skip the door, turn the lamp on
+  doorIntro.remove();
+  setModeInstantly("night");
+} else {
+  playIntro();
+}
+
 if (startTarget && startTarget.closest(".page")) {
-  setLamp(true);
   // wait one frame so the page is visible before scrolling to the section
   requestAnimationFrame(() => startTarget.scrollIntoView());
 }
@@ -190,3 +253,146 @@ navLinks.forEach((link) => {
   const section = document.getElementById(link.dataset.section);
   if (section) spyObserver.observe(section);
 });
+
+/* ---------- photos and videos covering the wall behind the lamp ----------
+   Every picture in media/wall/ hangs here, scattered over the whole wall,
+   a little overlapping. Each line: file name, its real width + height (only the shape
+   matters), and video: true for videos. To add one, make the small copy
+   (NAME_sm.jpg, or NAME.mp4 + NAME_poster_sm.jpg for a video) and add a line. */
+const WALL_ITEMS = [
+  { file: "1736225289490", w: 2412, h: 3232 },
+  { file: "1738107946112", w: 2815, h: 3000 },
+  { file: "1779941583891", w: 960, h: 1280, video: true },
+  { file: "1781328383475", w: 960, h: 1280, video: true },
+  { file: "19", w: 1948, h: 2592 },
+  { file: "20241130_202836", w: 3024, h: 4032 },
+  { file: "20250117_094031", w: 3024, h: 4032 },
+  { file: "20250430_210111", w: 3024, h: 4032 },
+  { file: "20250714_174956", w: 3024, h: 3137 },
+  { file: "20250720_174325", w: 2640, h: 1980 },
+  { file: "20250721_124101", w: 2640, h: 1980 },
+  { file: "20250913_145133", w: 4032, h: 3024 },
+  { file: "20251031_201751", w: 1980, h: 2640 },
+  { file: "20251104_131719", w: 3024, h: 4032 },
+  { file: "20251117_212202_1", w: 654, h: 368, video: true },
+  { file: "20251217_140138", w: 1080, h: 1920, video: true },
+  { file: "20260116_134301", w: 4032, h: 3024 },
+  { file: "20260117_003502", w: 3024, h: 4032 },
+  { file: "20260118_092532", w: 3024, h: 4032 },
+  { file: "20260612_144700", w: 2160, h: 2880 },
+  { file: "20260906_155242", w: 1405, h: 1980 },
+  { file: "20261031_164614", w: 1980, h: 2640 },
+  { file: "MEITU_20250907_123258001", w: 2313, h: 3264 },
+  { file: "MEITU_20251108_002420580", w: 2448, h: 3016 },
+  { file: "MEITU_20260102_022251867", w: 2469, h: 2469 },
+  { file: "MEITU_20260403_160719688", w: 2262, h: 3264 },
+  { file: "MTXX_MH20250315_211013655", w: 2448, h: 3264 },
+  { file: "fox_window", w: 2480, h: 3500 },
+  { file: "mmexport1733437153029", w: 4032, h: 3024 },
+  { file: "mmexport1759640224061", w: 1728, h: 2304 },
+  { file: "mmexport1762971049974", w: 1280, h: 960 },
+  { file: "mmexport1763870430844", w: 1280, h: 720, video: true },
+  { file: "mmexport1777235499317", w: 3024, h: 2107 },
+  { file: "power", w: 1780, h: 2392 },
+  { file: "retouch_20241205231535", w: 2448, h: 3264 },
+  { file: "test2", w: 2480, h: 2480 },
+  { file: "wx_camera_1767235932103", w: 1080, h: 1920 },
+  { file: "wx_camera_1784460615381", w: 1920, h: 1080 },
+];
+
+const photoWall = document.getElementById("photoWall");
+const lampGlow = document.querySelector(".lamp-glow");
+const lampBase = document.querySelector(".lamp-base");
+const WALL_TOP = 72; // just under the nav bar
+
+// a random generator that gives the same numbers every time,
+// so the wall looks scattered but doesn't reshuffle on every visit
+function seededRandom(seed) {
+  return function () {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// make the frames once (shuffled), then position them to fit the screen
+const shuffle = seededRandom(7);
+const wallFrames = WALL_ITEMS
+  .map((item) => ({ item, key: shuffle() }))
+  .sort((a, b) => a.key - b.key)
+  .map(({ item }) => {
+    const frame = document.createElement("div");
+    frame.className = "hang";
+    let media;
+    if (item.video) {
+      media = document.createElement("video");
+      media.src = `media/wall/${item.file}.mp4`;
+      media.poster = `media/wall/${item.file}_poster_sm.jpg`;
+      media.muted = true;
+      media.loop = true;
+      media.autoplay = true;
+      media.playsInline = true;
+    } else {
+      media = document.createElement("img");
+      media.src = `media/wall/${item.file}_sm.jpg`;
+      media.alt = "";
+      media.decoding = "async";
+    }
+    media.width = item.w;
+    media.height = item.h;
+    frame.appendChild(media);
+    photoWall.appendChild(frame);
+    return { frame, item };
+  });
+
+function layoutWall() {
+  const roomBox = room.getBoundingClientRect();
+  const width = roomBox.width;
+  // the wall ends at the desk (a little lower is fine: the desk covers it)
+  const deskY = lampBase.getBoundingClientRect().bottom - roomBox.top;
+  const height = Math.max(200, deskY + 20 - WALL_TOP);
+
+  // a loose grid with about one picture per cell
+  const n = wallFrames.length;
+  const cols = Math.max(3, Math.round(Math.sqrt((n * width) / height)));
+  const rows = Math.ceil(n / cols);
+  const cellW = width / cols;
+  const cellH = height / rows;
+
+  // where the bulb is, for the night lighting
+  const glow = lampGlow.getBoundingClientRect();
+  const bulbX = glow.left + glow.width / 2 - roomBox.left;
+  const bulbY = glow.top + glow.height / 2 - roomBox.top;
+
+  const rand = seededRandom(42);
+  wallFrames.forEach(({ frame, item }, i) => {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    const ratio = item.h / item.w;
+
+    // a bit bigger than its cell so neighbours overlap; tall ones are kept from getting too tall
+    let size = cellW * (0.85 + rand() * 0.35);
+    const maxH = cellH * 1.35;
+    if (size * ratio + 24 > maxH) size = (maxH - 24) / ratio;
+    const frameH = size * ratio + 24;
+
+    // rows lean a quarter cell left / right so the pictures don't line up in columns
+    const shift = (row % 2 ? 0.25 : -0.25) * cellW;
+    const x = col * cellW + shift + (cellW - size) / 2 + (rand() - 0.5) * cellW * 0.4;
+    const y = WALL_TOP + row * cellH + (cellH - frameH) / 2 + (rand() - 0.5) * cellH * 0.4;
+
+    frame.style.width = `${size}px`;
+    frame.style.left = `${x}px`;
+    frame.style.top = `${y}px`;
+    frame.style.zIndex = Math.floor(rand() * n);
+    frame.style.setProperty("--tilt", `${((rand() - 0.5) * 14).toFixed(1)}deg`);
+
+    // at night, pictures further from the bulb get less light
+    const dist = Math.hypot(x + size / 2 - bulbX, y + frameH / 2 - bulbY);
+    frame.style.setProperty("--lit", Math.max(0.3, Math.min(0.95, 1.1 - dist / (width * 0.6))).toFixed(2));
+  });
+}
+
+layoutWall();
+window.addEventListener("resize", layoutWall);

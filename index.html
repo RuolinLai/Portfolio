@@ -5,9 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Emma Lai · Portfolio</title>
   <link href="https://fonts.cdnfonts.com/css/outfit" rel="stylesheet">
-  <link href="c.css" rel="stylesheet">
+  <link href="c.css?v=24" rel="stylesheet">
+  <script>
+    // day mode is set before the page draws, so it never flashes dark first;
+    // the door only plays on the first visit of a session
+    (function () {
+      var mode = sessionStorage.getItem("mode");
+      if (mode === "day") document.documentElement.classList.add("day");
+      if (mode === "night" || mode === "day" || (location.hash && location.hash !== "#room")) {
+        document.documentElement.classList.add("skip-intro");
+      }
+    })();
+  </script>
 </head>
 <body class="locked has-lamp">
+  <!-- ========== OPENING: click the door to push it open (once per visit) ========== -->
+  <div class="door-intro" id="doorIntro" role="button" tabindex="0" aria-label="Push the door open">
+    <div class="door-frame">
+      <div class="door">
+        <span class="door-panel top"></span>
+        <span class="door-panel bottom"></span>
+        <span class="door-handle"></span>
+      </div>
+    </div>
+    <div class="door-floor"></div>
+    <p class="door-hint">Push the door</p>
+  </div>
+
   <div class="fireflies" id="fireflies"></div>
 
   <!-- ========== NAV BAR (slides in when the lamp turns on) ========== -->
@@ -23,6 +47,8 @@
   <!-- ========== 1. HERO: the lamp + my name ========== -->
   <main class="room" id="room">
     <div class="room-light" id="roomLight"></div>
+    <!-- photos + videos covering the wall (listed in j.js, WALL_ITEMS) -->
+    <div class="photo-wall" id="photoWall" aria-hidden="true"></div>
 
     <section class="lamp-side">
       <div class="prompt">Pull the string<i></i></div>
@@ -34,6 +60,7 @@
         <div class="lamp-stem"></div>
         <div class="lamp-base"></div>
         <div class="desk-surface"></div>
+        <div class="desk-light"></div>
 
         <svg class="string-svg" aria-hidden="true">
           <path id="stringPath" d="M 0 0 L 0 80"></path>
@@ -43,14 +70,15 @@
     </section>
 
     <section class="info-side">
+      <!-- what you think when you walk into the dark room -->
+      <div class="thoughts" id="thoughts">
+        <p>Oh&hellip; is it night already?</p>
+        <p>It's so dark in here.</p>
+      </div>
+
       <div class="intro">
-        <p class="kicker reveal" style="--i:0">Portfolio · ICS4U</p>
+        <p class="kicker reveal" style="--i:0">Portfolio</p>
         <h1 class="name reveal" style="--i:1">Emma Lai</h1>
-        <p class="tagline reveal" style="--i:2">
-          Student developer. I like building <em>small things that feel alive</em>,
-          like this lamp.
-        </p>
-        <a class="scroll-cue reveal" style="--i:3" href="#intro">Scroll<i></i></a>
       </div>
     </section>
   </main>
@@ -163,6 +191,6 @@
     </footer>
   </div>
 
-  <script src="j.js"></script>
+  <script src="j.js?v=4"></script>
 </body>
 </html>

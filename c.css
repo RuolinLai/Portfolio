@@ -8,6 +8,8 @@
   font-family: "Outfit", sans-serif;
   color: #fff;
   background: #050505;
+  --lit-bg: #342c23;
+  --lit-bg-rgb: 52,44,35;
 }
 
 html {
@@ -16,11 +18,11 @@ html {
 
 body {
   background: #050505;
-  transition: background-color 0.8s ease;
+  transition: background-color 0.8s ease, color 0.8s ease;
 }
 
 body.lit {
-  background: #111;
+  background: var(--lit-bg);
 }
 
 /* no scrolling until the lamp is on */
@@ -51,7 +53,7 @@ button,input,a {
 }
 
 .room.on {
-  background: #111;
+  background: var(--lit-bg);
 }
 
 .room-light {
@@ -65,7 +67,7 @@ button,input,a {
   z-index: 0;
   opacity: 0;
   transform: scale(0.5);
-  background: radial-gradient(circle, rgba(255,220,100,0.15) 0%, rgba(255,214,0,0.05) 30%, transparent 70% );
+  background: radial-gradient(circle, rgba(255,220,120,0.28) 0%, rgba(255,200,80,0.10) 35%, transparent 70% );
   transition: opacity 0.8s ease, transform 0.8s ease;
 }
 
@@ -80,6 +82,7 @@ button,input,a {
   pointer-events: none;
   z-index: 15;
   overflow: hidden;
+  transition: opacity 0.8s ease;
 }
 
 .firefly {
@@ -289,11 +292,11 @@ button,input,a {
   pointer-events: none;
 }
 
-.room.on .intro {
+body.lit .intro {
   pointer-events: auto;
 }
 
-/* hero pieces fade up one after another when the lamp turns on */
+/* hero pieces fade up one after another when you first turn the lamp on */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
@@ -305,7 +308,7 @@ button,input,a {
   transition-delay: 0s;
 }
 
-.room.on .reveal {
+body.lit .reveal {
   opacity: 1;
   transform: translateY(0);
   filter: blur(0);
@@ -329,44 +332,6 @@ button,input,a {
   letter-spacing: -3px;
   color: #fff;
   text-shadow: 0 0 40px rgba(255,214,0,0.15);
-}
-
-.tagline {
-  margin-top: 24px;
-  max-width: 460px;
-  color: #aaa;
-  font-size: 18px;
-  line-height: 1.6;
-}
-
-.tagline em {
-  color: #fff;
-  font-style: normal;
-}
-
-.scroll-cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 48px;
-  color: #777;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: color 0.3s;
-}
-
-.scroll-cue:hover {
-  color: #ffd600;
-}
-
-.scroll-cue i {
-  width: 1px;
-  height: 32px;
-  background: linear-gradient(to bottom, currentColor, transparent);
-  animation: promptArrow 2s infinite;
 }
 
 /* =========================================================
@@ -490,7 +455,7 @@ body.lit .page {
 
 /* about.html: same dark background as when the lamp is on */
 .about-page {
-  background: #111;
+  background: var(--lit-bg);
 }
 
 .about-page .section {
@@ -693,7 +658,7 @@ body.lit .page {
   justify-content: space-between;
   align-items: center;
   padding: 20px 8%;
-  background: rgba(17,17,17,0.72);
+  background: rgba(var(--lit-bg-rgb),0.72);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -751,7 +716,7 @@ body.lit .page {
    PROJECTS PAGE (projects.html)
    ========================================================= */
 .projects-page {
-  background: #111;
+  background: var(--lit-bg);
   overflow-x: hidden;
 }
 
@@ -796,13 +761,13 @@ body.lit .page {
 .sel-edge.left {
   left: 0;
   justify-content: flex-start;
-  background: linear-gradient(to right, #111 35%, rgba(17,17,17,0));
+  background: linear-gradient(to right, var(--lit-bg) 35%, rgba(var(--lit-bg-rgb),0));
 }
 
 .sel-edge.right {
   right: 0;
   justify-content: flex-end;
-  background: linear-gradient(to left, #111 35%, rgba(17,17,17,0));
+  background: linear-gradient(to left, var(--lit-bg) 35%, rgba(var(--lit-bg-rgb),0));
 }
 
 .selector-wrap.can-left .sel-edge.left,
@@ -1439,11 +1404,16 @@ body.lit .page {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  opacity: 1;
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0;
+  transition: opacity 0.8s ease, transform 0.5s ease;
 }
 
-.room.on .prompt {
+/* shown after the thoughts in the dark (j.js adds .ready) */
+body.ready .prompt {
+  opacity: 1;
+}
+
+body.lit .prompt {
   opacity: 0;
   transform: translate(-50%, -20px);
 }
@@ -1462,4 +1432,875 @@ body.lit .page {
   50% {
     transform: translateY(10px);
   }
+}
+
+/* =========================================================
+   OPENING: pushing the door open (index.html, once per visit)
+   ========================================================= */
+.door-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  /* the hallway outside: a warm ceiling light above the door */
+  background: radial-gradient(ellipse 60% 70% at 50% 18%, #4a4036 0%, #26211c 55%, #15120f 100%);
+  cursor: pointer;
+  transition: opacity 0.7s ease;
+}
+
+html.skip-intro .door-intro {
+  display: none;
+}
+
+.door-intro.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.door-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(50% - 220px);
+  background: linear-gradient(to bottom, #1c1814, #100d0b);
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+
+.door-frame {
+  position: relative;
+  z-index: 1;
+  width: 240px;
+  height: 440px;
+  margin-top: 0;
+  background: #050505; /* the dark room behind the door */
+  box-shadow:
+    0 0 0 12px #3b2e24,
+    0 0 0 14px #241b15,
+    0 30px 60px rgba(0,0,0,0.5);
+  perspective: 900px;
+  transition: transform 1s cubic-bezier(0.55,0,0.45,1);
+}
+
+.door {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #6e4f37, #5e432f 85%, #553c2a);
+  transform-origin: left center;
+  transition: transform 1.2s cubic-bezier(0.45,0,0.2,1), filter 1.2s ease;
+}
+
+.door-panel {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  border: 1px solid rgba(0,0,0,0.25);
+  box-shadow: inset 0 0 0 4px rgba(255,255,255,0.03), inset 2px 2px 6px rgba(0,0,0,0.25);
+}
+
+.door-panel.top {
+  top: 26px;
+  height: 160px;
+}
+
+.door-panel.bottom {
+  bottom: 26px;
+  height: 190px;
+}
+
+.door-handle {
+  position: absolute;
+  right: 16px;
+  top: 220px;
+  width: 30px;
+  height: 7px;
+  margin-left: -24px;
+  border-radius: 4px;
+  background: linear-gradient(to bottom, #f1d78c, #a8822f);
+  box-shadow: 0 2px 3px rgba(0,0,0,0.4);
+  transform-origin: 26px 50%;
+  transition: transform 0.25s ease;
+}
+
+.door-handle::after {
+  /* the round plate behind the handle */
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #8c6c2a;
+}
+
+.door-intro.turn .door-handle {
+  transform: rotate(-28deg);
+}
+
+/* pushed in: the door swings away from you */
+.door-intro.open .door {
+  transform: rotateY(82deg);
+  filter: brightness(0.5);
+}
+
+/* walk through the doorway: it fills the screen with the dark room */
+.door-intro.enter .door-frame {
+  transform: scale(9);
+}
+
+/* =========================================================
+   THOUGHTS in the dark room, before the lamp is on
+   ========================================================= */
+.info-side {
+  position: relative;
+}
+
+.thoughts {
+  position: absolute;
+  left: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.thoughts p {
+  color: #7a7062;
+  font-size: clamp(20px, 2vw, 26px);
+  font-style: italic;
+  line-height: 1.8;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.thoughts p.show {
+  opacity: 1;
+  transform: none;
+}
+
+body.lit .thoughts {
+  opacity: 0;
+}
+
+/* =========================================================
+   DAY MODE: the lamp is off because the sun is up
+   (j.js / the script in each page's <head> adds html.day)
+   ========================================================= */
+:root {
+  --day-bg: #f2ebdf;
+  --day-bg-rgb: 242,235,223;
+  --day-ink: #2b241c;
+  --day-muted: #6f655a;
+  --day-faint: #a0968a;
+  --day-accent: #b5611a;
+  --day-line: rgba(43,36,28,0.12);
+}
+
+html.day,
+html.day body,
+html.day .about-page,
+html.day .projects-page {
+  background: var(--day-bg);
+  color: var(--day-ink);
+}
+
+/* sunlight coming in from the top right */
+html.day .room {
+  background:
+    radial-gradient(ellipse 70% 60% at 90% 0%, rgba(255,251,242,0.95) 0%, rgba(255,251,242,0) 70%),
+    var(--day-bg);
+}
+
+html.day .fireflies {
+  opacity: 0;
+}
+
+/* lamp: softer shadows in daylight */
+html.day .lamp-head,
+html.day .lamp-base {
+  box-shadow: inset 0 2px 5px rgba(255,255,255,0.15), 0 8px 14px rgba(0,0,0,0.22);
+}
+
+html.day .string-svg path {
+  stroke: #3a332b;
+}
+
+/* hero */
+html.day .kicker,
+html.day .section-label b,
+html.day .section h2 em,
+html.day .todo,
+html.day .selector button.active .num {
+  color: var(--day-accent);
+}
+
+html.day .name {
+  color: var(--day-ink);
+  text-shadow: none;
+}
+
+html.day .section-label b::after {
+  background: var(--day-accent);
+  opacity: 0.5;
+}
+
+/* lines */
+html.day .section,
+html.day .site-footer,
+html.day .demo,
+html.day .facts,
+html.day .facts div,
+html.day .work,
+html.day .work li,
+html.day .selector-wrap {
+  border-color: var(--day-line);
+}
+
+/* text */
+html.day .section-label,
+html.day .facts dt,
+html.day .site-footer,
+html.day .device-hint,
+html.day .work .num,
+html.day .work .arrow,
+html.day .selector button,
+html.day .frame::before,
+html.day .photo::before {
+  color: var(--day-faint);
+}
+
+html.day .about-text p,
+html.day .work .desc,
+html.day .photo figcaption,
+html.day .media figcaption,
+html.day .showcase-head .one-liner,
+html.day .showcase-body .details,
+html.day .text-link.muted,
+html.day .nav-links a {
+  color: var(--day-muted);
+}
+
+html.day .about-text em,
+html.day .facts dd,
+html.day .work a,
+html.day .contact a,
+html.day .text-link,
+html.day .nav-logo,
+html.day .nav-links a.active,
+html.day .selector button:hover,
+html.day .selector button.active {
+  color: var(--day-ink);
+}
+
+/* hover + underline colour */
+html.day .work a:hover .num,
+html.day .work a:hover .title,
+html.day .work a:hover .arrow,
+html.day .contact a:hover,
+html.day .text-link:hover,
+html.day .nav-links a:hover,
+html.day .sel-edge button:hover {
+  color: var(--day-accent);
+}
+
+html.day .contact a,
+html.day .text-link,
+html.day .nav-links a {
+  background-image: linear-gradient(var(--day-accent), var(--day-accent));
+}
+
+html.day .selector button.active,
+html.day .sel-edge button:hover {
+  border-color: var(--day-accent);
+}
+
+/* nav bar */
+html.day .nav {
+  background: rgba(var(--day-bg-rgb),0.75);
+  border-bottom-color: var(--day-line);
+}
+
+/* project picker */
+html.day .sel-edge.left {
+  background: linear-gradient(to right, var(--day-bg) 35%, rgba(var(--day-bg-rgb),0));
+}
+
+html.day .sel-edge.right {
+  background: linear-gradient(to left, var(--day-bg) 35%, rgba(var(--day-bg-rgb),0));
+}
+
+html.day .sel-edge button {
+  background: #fbf7f0;
+  border-color: var(--day-line);
+  color: var(--day-muted);
+}
+
+/* empty photo / media slots */
+html.day .photo::before,
+html.day .media .frame {
+  border-color: rgba(43,36,28,0.2);
+  background: rgba(43,36,28,0.03);
+}
+
+html.day .media .frame.filled {
+  border-color: var(--day-line);
+}
+
+html.day .media.image .frame img {
+  background: #e7dfd1;
+}
+
+/* the laptop / phone keep their dark frames, with a lighter shadow */
+html.day .device .bezel {
+  box-shadow: 0 30px 60px rgba(43,36,28,0.25);
+}
+
+html.day .device-wrap::before {
+  background: radial-gradient(ellipse at center, rgba(255,200,120,0.25) 0%, transparent 65%);
+}
+
+/* ---------- door: waiting to be pushed ---------- */
+.door-intro {
+  outline: none;
+}
+
+/* a thin line of dark under the door: nobody's home, the lights are off */
+.door-frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: #000;
+}
+
+/* hovering: the door gives a little, like you're about to push it */
+.door-intro:not(.turn):hover .door,
+.door-intro:not(.turn):focus-visible .door {
+  transform: rotateY(6deg);
+}
+
+.door-hint {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 250px);
+  transform: translateX(-50%);
+  z-index: 1;
+  color: #8a7f70;
+  font-size: 15px;
+  font-style: italic;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: doorHint 2.4s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+
+.door-intro.turn .door-hint {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes doorHint {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+/* ---------- the desk under the lamp: one black line across the whole page ---------- */
+.lamp-base::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;      /* the base sits right on it */
+  width: 400vw;   /* wider than any screen; .room cuts it off at the edges */
+  height: 2px;
+  transform: translateX(-50%);
+  background: #000;
+}
+
+/* the light stops at the desk: nothing shines through to below the line
+   (lamp is 356px tall: head 50 + stem 290 + base 16; the beam starts at 45px) */
+.light-beam {
+  height: 311px;
+  /* the blur would smear light a few px under the desk, so cut it off at the line */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 4px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 4px), transparent 100%);
+}
+
+/* the pool of light lies on top of the desk only */
+.desk-surface {
+  clip-path: inset(0 0 40px 0);
+}
+
+/* at night everything below the desk line is black: the front of the desk, in shadow */
+.lamp-base::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 400vw;   /* .room cuts it off at the edges */
+  height: 100vh;
+  transform: translateX(-50%);
+  background: #000;
+}
+
+/* in the daytime there's only the line */
+html.day .lamp-base::before {
+  display: none;
+}
+
+/* lamp on: the desk catches the lamp's warm light.
+   Brightest right under the lamp, fading to black to the sides and further down. */
+.room.on .lamp-base::before {
+  background: linear-gradient(to bottom, #0e0a06 0%, #000 50%);
+}
+
+/* the light on the desk: a half circle centred on the middle of the lamp base,
+   as wide as the beam where it meets the desk (500px across, so 250px radius),
+   brightest at the centre and fading out towards the edge */
+.desk-light {
+  position: absolute;
+  top: 356px;       /* the desk line: head 50 + stem 290 + base 16 */
+  width: 500px;
+  height: 250px;
+  background: radial-gradient(circle 250px at 50% 0, rgba(165,120,62,0.6) 0%, rgba(120,85,42,0.28) 45%, rgba(80,55,25,0.08) 80%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease-in-out;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.room.on .desk-light {
+  opacity: 1;
+}
+
+/* the glow on top of the desk is as wide as the beam too */
+.desk-surface {
+  width: 500px;
+}
+
+/* no separate edge line at night: the top of the lit desk is the edge */
+.room.on .lamp-base::after {
+  display: none;
+}
+
+/* lamp + desk sit lower, so the desk (the dark part under the line) is half as tall.
+   The lamp is centred, so the desk line is at 50vh + 196px (356px lamp × 1.1 ÷ 2)
+   and the desk is 50vh − 196px tall; moving down by half of that halves it. */
+@media (min-width: 901px) {
+  .lamp-container {
+    transform: translateY(max(0px, calc(25vh - 98px))) scale(1.1);
+  }
+}
+
+/* ---------- narrower light cone ----------
+   --beam is how wide the cone is where it meets the desk. The top of the cone stays
+   100px wide (the opening of the lamp shade); the light on the desk follows --beam. */
+.lamp-container {
+  --beam: 380px;
+}
+
+.light-beam {
+  width: var(--beam);
+  clip-path: polygon(calc(50% - 50px) 0, calc(50% + 50px) 0, 100% 100%, 0 100%);
+}
+
+.desk-surface {
+  width: var(--beam);
+}
+
+.desk-light {
+  width: var(--beam);
+  height: calc(var(--beam) / 2);
+  background: radial-gradient(circle calc(var(--beam) / 2) at 50% 0, rgba(165,120,62,0.6) 0%, rgba(120,85,42,0.28) 45%, rgba(80,55,25,0.08) 80%, transparent 100%);
+}
+
+/* the lit half circle on the desk can be bigger than the cone:
+   --desk-light is its diameter (still centred on the middle of the lamp base) */
+.lamp-container {
+  --desk-light: 560px;
+}
+
+.desk-light {
+  width: var(--desk-light);
+  height: calc(var(--desk-light) / 2);
+  background: radial-gradient(circle calc(var(--desk-light) / 2) at 50% 0, rgba(165,120,62,0.6) 0%, rgba(120,85,42,0.28) 45%, rgba(80,55,25,0.08) 80%, transparent 100%);
+}
+
+/* nothing dark where the lamp meets the desk:
+   - the beam no longer fades out in its last few px (its clip-path already stops it at the desk)
+   - the base has no black bottom edge */
+.light-beam {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.lamp-base {
+  border-bottom-color: transparent;
+}
+
+/* the desk actually starts 2px higher, at 354px: the base's ::before is placed from the
+   inside of its 2px bottom border. Line the light up with it so no dark strip shows. */
+.desk-light {
+  top: 354px;
+}
+
+.light-beam {
+  height: 309px; /* 45px → 354px */
+}
+
+/* =========================================================
+   PHOTO WALL (about.html, built by wall.js)
+   polaroids pinned at a slight angle; hover straightens one, click opens it big
+   ========================================================= */
+.wall-section {
+  justify-content: flex-start;
+}
+
+.wall {
+  columns: 4 220px;
+  column-gap: 32px;
+  margin-top: 16px;
+  padding: 8px 4px;
+}
+
+.polaroid {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 36px;
+  padding: 10px 10px 0;
+  border: none;
+  background: #fbf8f2;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35), 0 1px 3px rgba(0,0,0,0.25);
+  transform: rotate(var(--tilt, 0deg));
+  break-inside: avoid;
+  cursor: zoom-in;
+  transition: transform 0.35s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.35s ease;
+}
+
+.polaroid:hover,
+.polaroid:focus-visible {
+  z-index: 2;
+  transform: rotate(0deg) scale(1.05);
+  box-shadow: 0 18px 36px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.25);
+  outline: none;
+}
+
+.polaroid img,
+.polaroid video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #e8e2d6;
+}
+
+/* the white strip at the bottom, where you'd write on a polaroid */
+.polaroid .cap {
+  display: block;
+  min-height: 38px;
+  padding: 6px 2px 8px;
+  color: #3a332b;
+  font-family: "Caveat", cursive;
+  font-size: 20px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* a piece of tape on some of them */
+.polaroid.taped::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 1;
+  width: 72px;
+  height: 22px;
+  background: rgba(240,228,196,0.7);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  transform: translateX(-50%) rotate(calc(var(--tilt, 0deg) * -1.5));
+}
+
+/* videos get a small play mark in the corner */
+.polaroid.is-video::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent rgba(255,255,255,0.9);
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+  pointer-events: none;
+}
+
+html.day .polaroid {
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(43,36,28,0.18), 0 1px 3px rgba(43,36,28,0.15);
+}
+
+html.day .polaroid:hover,
+html.day .polaroid:focus-visible {
+  box-shadow: 0 18px 36px rgba(43,36,28,0.25), 0 2px 6px rgba(43,36,28,0.15);
+}
+
+/* ---------- big view ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 4vh 4vw;
+  background: rgba(10,8,6,0.9);
+  cursor: zoom-out;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox.show {
+  opacity: 1;
+}
+
+.lightbox figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.lb-stage img,
+.lb-stage video {
+  display: block;
+  max-width: 92vw;
+  max-height: 84vh;
+  width: auto;
+  height: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+
+.lb-stage video {
+  cursor: default;
+}
+
+.lb-caption {
+  color: #eee;
+  font-family: "Caveat", cursive;
+  font-size: 26px;
+}
+
+.lb-caption:empty {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .wall {
+    columns: 2;
+    column-gap: 18px;
+  }
+  .polaroid {
+    margin-bottom: 24px;
+    padding: 7px 7px 0;
+  }
+  .polaroid .cap {
+    min-height: 26px;
+  }
+}
+
+/* =========================================================
+   PHOTOS + VIDEOS COVERING THE WALL (index.html, placed by j.js)
+   dark: you can't see them · night: lit by the lamp, dimmer further away · day: all clear
+   ========================================================= */
+.photo-wall {
+  position: absolute;
+  inset: 0;
+  z-index: 1;          /* in front of the room glow, behind the lamp and the desk */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hang {
+  position: absolute;
+  padding: 6px 6px 18px;
+  background: #f6f1e7;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  transform: rotate(var(--tilt, 0deg));
+  filter: brightness(0.03);  /* the room is dark */
+  transition: filter 0.8s ease;
+}
+
+.hang img,
+.hang video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the pin it hangs from */
+.hang::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  z-index: 1;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #2a241d;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.room.on .hang {
+  filter: brightness(var(--lit, 0.8)) sepia(0.15);
+}
+
+html.day .hang {
+  filter: none;
+  box-shadow: 0 4px 12px rgba(43,36,28,0.25);
+}
+
+html.day .hang::before {
+  background: #5a5045;
+}
+
+/* keep the name readable on top of the pictures */
+.room.on .name {
+  text-shadow: 0 2px 24px rgba(0,0,0,0.75), 0 0 2px rgba(0,0,0,0.6);
+}
+
+.room.on .kicker {
+  text-shadow: 0 1px 10px rgba(0,0,0,0.8);
+}
+
+html.day .name {
+  text-shadow: 0 2px 24px rgba(242,235,223,0.95), 0 0 3px rgba(242,235,223,0.9);
+}
+
+html.day .kicker {
+  text-shadow: 0 1px 10px rgba(242,235,223,0.95);
+}
+
+/* ---------- the wall is out of focus, so the lamp and the name stand out ----------
+   pictures are a little blurred, darker and less colourful; hover one to bring it into focus */
+.room.on .hang {
+  filter: blur(1.6px) brightness(calc(var(--lit, 0.8) * 0.7)) saturate(0.7) sepia(0.15);
+}
+
+html.day .hang {
+  filter: blur(1.6px) saturate(0.6) contrast(0.85) opacity(0.75);
+}
+
+/* hovering a picture: in focus, fully lit, on top of its neighbours */
+body.lit .photo-wall {
+  pointer-events: auto;
+}
+
+body.lit .hang:hover {
+  z-index: 999 !important; /* beats the stacking order j.js gives each picture */
+  filter: none;
+  transform: rotate(0deg) scale(1.15);
+  box-shadow: 0 14px 30px rgba(0,0,0,0.5);
+  transition: filter 0.3s ease, transform 0.3s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.3s ease;
+}
+
+.hang {
+  transition: filter 0.8s ease, transform 0.3s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.3s ease;
+}
+
+/* the lamp side and the name side cover the wall, so let the mouse through them
+   (except the lamp string and the name itself) */
+.lamp-side,
+.info-side,
+.lamp-container {
+  pointer-events: none;
+}
+
+.string-handle {
+  pointer-events: auto;
+}
+
+/* ---------- the desk is black in the daytime too ---------- */
+html.day .lamp-base::before {
+  display: block;
+  background: #000;
+}
+
+/* ---------- a soft oval behind the name, fading out from the middle ----------
+   daytime: white, under the dark name · night: dark, under the white name
+   (a white oval would swallow white letters) */
+.intro {
+  position: relative;
+  isolation: isolate; /* keeps the oval behind the text but in front of the wall */
+}
+
+.intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -110px -140px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side at center,
+    rgba(255,255,255,0.7) 0%,
+    rgba(255,255,255,0.45) 45%,
+    rgba(255,255,255,0.15) 75%,
+    rgba(255,255,255,0) 100%);
+  /* the pictures behind it are blurred too, most in the middle */
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: radial-gradient(ellipse closest-side at center, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at center, #000 30%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.8s ease 0.2s;
+  pointer-events: none;
+}
+
+.room.on .intro::before {
+  background: radial-gradient(ellipse closest-side at center,
+    rgba(20,15,10,0.75) 0%,
+    rgba(20,15,10,0.5) 45%,
+    rgba(20,15,10,0.18) 75%,
+    rgba(20,15,10,0) 100%);
+}
+
+body.lit .intro::before {
+  opacity: 1;
+}
+
+/* ---------- daytime: a soft white glow that follows the lamp's outline ----------
+   (shade, stem, string and base each glow; the desk stays black) */
+html.day .lamp-head,
+html.day .lamp-stem,
+html.day .string-svg,
+html.day .string-handle {
+  filter:
+    drop-shadow(0 0 10px rgba(255,255,255,1))
+    drop-shadow(0 0 28px rgba(255,255,255,0.95))
+    drop-shadow(0 0 64px rgba(255,255,255,0.75));
+}
+
+/* the base can't use a filter (the black desk hangs off it and would glow too),
+   so it gets a white shadow instead; the desk covers the part below the line */
+html.day .lamp-base {
+  box-shadow:
+    inset 0 2px 5px rgba(255,255,255,0.15),
+    0 0 16px 6px rgba(255,255,255,1),
+    0 0 46px 18px rgba(255,255,255,0.85),
+    0 0 96px 32px rgba(255,255,255,0.6);
+}
+
+/* daytime desk: the same cream as the wall; the black line marks its edge */
+html.day .lamp-base::before {
+  background: var(--day-bg);
 }
