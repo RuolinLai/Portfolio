@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Emma Lai · Portfolio</title>
   <link href="https://fonts.cdnfonts.com/css/outfit" rel="stylesheet">
-  <link href="c.css?v=24" rel="stylesheet">
+  <link href="c.css?v=29" rel="stylesheet">
   <script>
     // day mode is set before the page draws, so it never flashes dark first;
     // the door only plays on the first visit of a session
@@ -31,6 +31,8 @@
     <div class="door-floor"></div>
     <p class="door-hint">Push the door</p>
   </div>
+  <!-- skips the door and the dark: straight into the room with the lamp on (Esc does the same) -->
+  <button class="skip-intro-btn" id="skipIntro" type="button">Skip intro →</button>
 
   <div class="fireflies" id="fireflies"></div>
 
@@ -63,6 +65,9 @@
         <div class="desk-light"></div>
 
         <svg class="string-svg" aria-hidden="true">
+          <!-- the two wide pale strokes are the string's daytime glow (j.js moves all three) -->
+          <path class="string-glow wide" d="M 0 0 L 0 80"></path>
+          <path class="string-glow" d="M 0 0 L 0 80"></path>
           <path id="stringPath" d="M 0 0 L 0 80"></path>
         </svg>
         <div class="string-handle" id="stringHandle" role="button" tabindex="0" aria-label="Pull lamp string"></div>
@@ -191,6 +196,6 @@
     </footer>
   </div>
 
-  <script src="j.js?v=4"></script>
+  <script src="j.js?v=9"></script>
 </body>
 </html>

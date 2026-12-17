@@ -1,6 +1,7 @@
 const room = document.getElementById("room");
 const lampContainer = document.getElementById("lampContainer");
 const stringPath = document.getElementById("stringPath");
+const stringPaths = document.querySelectorAll(".string-svg path"); // the string + its glow
 const stringHandle = document.getElementById("stringHandle");
 const firefliesBox = document.getElementById("fireflies");
 
@@ -44,7 +45,8 @@ function drawString(dx, dy) {
   // a slight curve so the string bends when pulled sideways
   const ctrlX = dx * 0.5;
   const ctrlY = endY * 0.5;
-  stringPath.setAttribute("d", `M 0 0 Q ${ctrlX} ${ctrlY} ${endX} ${endY}`);
+  const d = `M 0 0 Q ${ctrlX} ${ctrlY} ${endX} ${endY}`;
+  stringPaths.forEach((path) => path.setAttribute("d", d));
   stringHandle.style.transform = `translate(${dx}px, ${dy}px)`;
 }
 
@@ -175,6 +177,24 @@ function playIntro() {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let finished = false;
 
+  // "Skip intro": no door, no thoughts in the dark, straight to the lamp on at night
+  function skip() {
+    if (finished || doorIntro.classList.contains("turn")) return;
+    finished = true;
+    skipBtn.remove();
+    document.removeEventListener("keydown", onEsc);
+    doorIntro.classList.add("gone");
+    setTimeout(() => doorIntro.remove(), 700);
+    setMode("night");
+  }
+
+  function onEsc(e) {
+    if (e.key === "Escape") skip();
+  }
+
+  skipBtn.addEventListener("click", skip);
+  document.addEventListener("keydown", onEsc);
+
   function finish() {
     if (finished) return;
     finished = true;
@@ -185,7 +205,10 @@ function playIntro() {
 
   // the visitor pushes the door themselves: click it (or press Enter / Space)
   function push() {
-    if (doorIntro.classList.contains("turn")) return;
+    if (finished || doorIntro.classList.contains("turn")) return;
+    // the door is opening, so there's nothing left to skip
+    skipBtn.remove();
+    document.removeEventListener("keydown", onEsc);
     if (reduceMotion) {
       finish();
       return;
@@ -207,6 +230,7 @@ function playIntro() {
 }
 
 /* ---------- where to start ---------- */
+const skipBtn = document.getElementById("skipIntro");
 const savedMode = sessionStorage.getItem("mode");
 const startTarget = location.hash && document.querySelector(location.hash);
 
@@ -222,10 +246,12 @@ function setModeInstantly(next) {
 if (savedMode === "night" || savedMode === "day") {
   // coming back from About / Projects: keep the same mood, skip the door
   doorIntro.remove();
+  skipBtn.remove();
   setModeInstantly(savedMode);
 } else if (startTarget && startTarget.closest(".page")) {
   // arriving with a link like index.html#projects: skip the door, turn the lamp on
   doorIntro.remove();
+  skipBtn.remove();
   setModeInstantly("night");
 } else {
   playIntro();
@@ -273,12 +299,12 @@ const WALL_ITEMS = [
   { file: "20250721_124101", w: 2640, h: 1980 },
   { file: "20250913_145133", w: 4032, h: 3024 },
   { file: "20251031_201751", w: 1980, h: 2640 },
-  { file: "20251104_131719", w: 3024, h: 4032 },
+  { file: "20251104_131719", w: 4032, h: 3024 },
   { file: "20251117_212202_1", w: 654, h: 368, video: true },
-  { file: "20251217_140138", w: 1080, h: 1920, video: true },
+  { file: "20251217_140138", w: 1920, h: 1080, video: true },
   { file: "20260116_134301", w: 4032, h: 3024 },
   { file: "20260117_003502", w: 3024, h: 4032 },
-  { file: "20260118_092532", w: 3024, h: 4032 },
+  { file: "20260118_092532", w: 4032, h: 3024 },
   { file: "20260612_144700", w: 2160, h: 2880 },
   { file: "20260906_155242", w: 1405, h: 1980 },
   { file: "20261031_164614", w: 1980, h: 2640 },
@@ -318,10 +344,27 @@ function seededRandom(seed) {
 
 // make the frames once (shuffled), then position them to fit the screen
 const shuffle = seededRandom(7);
-const wallFrames = WALL_ITEMS
+const wallOrder = WALL_ITEMS
   .map((item) => ({ item, key: shuffle() }))
   .sort((a, b) => a.key - b.key)
-  .map(({ item }) => {
+  .map(({ item }) => item);
+
+// hand-picked swaps after the shuffle: each pair trades places, everything else stays put
+const SWAPS = [
+  ["20251217_140138", "mmexport1762971049974"],
+  ["retouch_20241205231535", "20260612_144700"],
+  ["20250721_124101", "20260116_134301"],
+  ["MEITU_20250907_123258001", "20250117_094031"],
+  ["20250721_124101", "20250720_174325"],
+];
+SWAPS.forEach(([a, b]) => {
+  const i = wallOrder.findIndex((item) => item.file === a);
+  const j = wallOrder.findIndex((item) => item.file === b);
+  if (i >= 0 && j >= 0) [wallOrder[i], wallOrder[j]] = [wallOrder[j], wallOrder[i]];
+});
+
+const wallFrames = wallOrder
+  .map((item) => {
     const frame = document.createElement("div");
     frame.className = "hang";
     let media;
@@ -331,12 +374,18 @@ const wallFrames = WALL_ITEMS
       media.poster = `media/wall/${item.file}_poster_sm.jpg`;
       media.muted = true;
       media.loop = true;
-      media.autoplay = true;
       media.playsInline = true;
+      // paused by default (a blurred video redraws every frame, which made the page lag);
+      // it only loads and plays while the mouse is on it
+      media.preload = "none";
+      const video = media;
+      frame.addEventListener("mouseenter", () => video.play().catch(() => {}));
+      frame.addEventListener("mouseleave", () => video.pause());
     } else {
       media = document.createElement("img");
       media.src = `media/wall/${item.file}_sm.jpg`;
       media.alt = "";
+      media.draggable = false; // grabbing near the lamp string mustn't drag a picture
       media.decoding = "async";
     }
     media.width = item.w;
