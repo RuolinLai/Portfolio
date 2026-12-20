@@ -445,3 +445,17 @@ function layoutWall() {
 
 layoutWall();
 window.addEventListener("resize", layoutWall);
+
+/* ---------- how deep the desk is ----------
+   the desk (.lamp-base::before) keeps its colour down to the bottom of the room and then
+   fades into the page; CSS needs that distance in the lamp's own (unscaled) px */
+function measureDesk() {
+  const roomBottom = room.getBoundingClientRect().bottom;
+  // the desk starts 2px above the base's outer bottom (inside its 2px bottom border)
+  const deskTop = lampBase.getBoundingClientRect().bottom - 2 * getScale();
+  const depth = Math.max(0, (roomBottom - deskTop) / getScale());
+  lampContainer.style.setProperty("--desk-depth", depth.toFixed(1) + "px");
+}
+measureDesk();
+window.addEventListener("resize", measureDesk);
+window.addEventListener("load", measureDesk);

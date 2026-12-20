@@ -266,15 +266,6 @@ button,input,a {
   stroke-width: 22px;
 }
 
-html.day .string-svg .string-glow {
-  stroke: #fff;
-  opacity: 0.55;
-}
-
-html.day .string-svg .string-glow.wide {
-  opacity: 0.22;
-}
-
 .string-handle {
   position: absolute;
   top: 125px;
@@ -2402,7 +2393,7 @@ body.lit .intro::before {
 }
 
 /* ---------- daytime: a soft white glow that follows the lamp's outline ----------
-   (shade, stem, string and base each glow; the desk stays black) */
+   (shade, stem and base each glow; the string and desk don't) */
 /* box-shadows follow each part's rounded outline. (These used to be drop-shadow filters:
    three big blurs that had to be redrawn whenever the lamp changed or the string moved,
    which made the switch to day and the string's bounce stutter.) */
@@ -2421,13 +2412,6 @@ html.day .lamp-stem {
     0 0 64px 16px rgba(255,255,255,0.6);
 }
 
-html.day .string-handle {
-  box-shadow:
-    inset 0 2px 3px rgba(255,255,255,0.5),
-    0 0 10px 3px rgba(255,255,255,1),
-    0 0 26px 8px rgba(255,255,255,0.8);
-}
-
 /* the base can't use a filter (the black desk hangs off it and would glow too),
    so it gets a white shadow instead; the desk covers the part below the line */
 html.day .lamp-base {
@@ -2441,4 +2425,42 @@ html.day .lamp-base {
 /* daytime desk: the same cream as the wall; the black line marks its edge */
 html.day .lamp-base::before {
   background: var(--day-bg);
+}
+
+/* ---------- the desk runs past the bottom of the room and fades into the page ----------
+   j.js sets --desk-depth: how far it is (in the lamp's own px) from the desk line down to
+   the bottom of the room. The desk keeps its colour down to there, then fades out over
+   --desk-fade, so there's no edge where the room ends and the light pool on the desk
+   isn't cut off either. The room now only cuts things off at its sides
+   (the desk is 400vw wide), and lets them hang out below. The page (.page, z-index 10)
+   has no background of its own, so the desk shows behind it and its text stays on top.
+   overflow-x: clip (not clip-path) so the 400vw desk can't make the page scroll sideways;
+   unlike hidden, clip lets the other direction stay visible. */
+.room {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.lamp-container {
+  --desk-fade: 320px;
+}
+
+.lamp-base::before {
+  height: calc(var(--desk-depth, 100vh) + var(--desk-fade));
+  background: linear-gradient(to bottom, #000 0, #000 var(--desk-depth, 100vh), rgba(0,0,0,0) 100%);
+}
+
+.room.on .lamp-base::before {
+  background: linear-gradient(to bottom, #0e0a06 0, #050302 var(--desk-depth, 100vh), rgba(0,0,0,0) 100%);
+}
+
+/* daytime: the cream desk just stops at the bottom of the room, like before */
+html.day .lamp-base::before {
+  height: var(--desk-depth, 100vh);
+  background: var(--day-bg);
+}
+
+/* no line between the room and the first section at night */
+html:not(.day) body.lit #intro {
+  border-top-color: transparent;
 }
