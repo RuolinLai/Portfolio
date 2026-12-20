@@ -2048,6 +2048,30 @@ html.day .lamp-base::before {
   justify-content: flex-start;
 }
 
+/* the photo sections are only as tall as their pictures, not a full screen each */
+.about-page .wall-section {
+  min-height: 0;
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+.wall-section h2 {
+  margin-bottom: 16px;
+}
+
+/* the two sentences under each photo section's heading */
+.group-text {
+  max-width: 640px;
+  margin-bottom: 32px;
+  color: #aaa;
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+html.day .group-text {
+  color: var(--day-muted);
+}
+
 .wall {
   columns: 4 220px;
   column-gap: 32px;
@@ -2463,4 +2487,451 @@ html.day .lamp-base::before {
 /* no line between the room and the first section at night */
 html:not(.day) body.lit #intro {
   border-top-color: transparent;
+}
+
+/* =========================================================
+   SHELF (about.html, built by shelf.js)
+   a wooden bookcase: anime & manga covers stand on the shelves,
+   and a laptop sits on the bottom one; click it and it zooms in to show my games
+   ========================================================= */
+.bookcase {
+  --book-w: 92px;
+  --book-h: calc(var(--book-w) * 1.45);
+  --row: calc(var(--book-h) + 34px);  /* the space above each shelf board */
+  --plank: 14px;                      /* how thick a shelf board is */
+  --wood: #7a5536;
+  --wood-light: #9a6f49;
+  --wood-dark: #4f3520;
+  margin-top: 8px;
+  padding: 0 22px;
+  border: 14px solid var(--wood);
+  border-bottom-width: 18px;
+  border-radius: 6px;
+  background: #1e1710; /* the back panel */
+  box-shadow:
+    inset 0 0 50px rgba(0,0,0,0.65),
+    inset 0 0 0 1px rgba(0,0,0,0.4),
+    0 24px 48px rgba(0,0,0,0.4);
+}
+
+/* the shelf boards are drawn behind the rows: one board at the bottom of every row */
+.books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--book-w), 1fr));
+  grid-auto-rows: calc(var(--row) + var(--plank));
+  column-gap: 12px;
+  align-items: end;
+  justify-items: center;
+  margin: 0 -22px;
+  padding: 0 22px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 var(--row),
+    var(--wood-light) var(--row) calc(var(--row) + 3px),
+    var(--wood) calc(var(--row) + 3px) calc(var(--row) + var(--plank) - 3px),
+    var(--wood-dark) calc(var(--row) + var(--plank) - 3px) calc(var(--row) + var(--plank))
+  );
+}
+
+.book {
+  position: relative;
+  width: var(--book-w);
+  height: var(--book-h);
+  margin-bottom: var(--plank); /* stand on the board, not in it */
+  padding: 0;
+  border: none;
+  border-radius: 1px 3px 3px 1px;
+  background: #2a2119;
+  box-shadow: 3px 0 6px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.3);
+  cursor: zoom-in;
+  transition: transform 0.3s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.3s ease;
+}
+
+.book img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* the spine: a crease down the left edge, so it reads as a book and not a card */
+.book::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  border-radius: 1px 0 0 1px;
+  background: linear-gradient(to right, rgba(0,0,0,0.45), rgba(255,255,255,0.18) 45%, rgba(0,0,0,0.12) 70%, transparent);
+  pointer-events: none;
+}
+
+/* hovering pulls the book up a little, and shows its title */
+.book:hover,
+.book:focus-visible {
+  z-index: 3;
+  transform: translateY(-10px);
+  box-shadow: 4px 10px 16px rgba(0,0,0,0.5);
+  outline: none;
+}
+
+.book-title {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  width: max-content;
+  max-width: 190px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #fbf8f2;
+  color: #2b241c;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.book:hover .book-title,
+.book:focus-visible .book-title {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- the bottom shelf, with the laptop ---------- */
+.shelf-bottom {
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+  min-height: 210px;
+  padding: 24px 8px 0;
+}
+
+.shelf-laptop {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  transition: transform 0.3s cubic-bezier(0.2,0.8,0.2,1);
+}
+
+.shelf-laptop:hover,
+.shelf-laptop:focus-visible {
+  transform: translateY(-4px);
+  outline: none;
+}
+
+/* while the big one is open, the little one is "inside" it */
+.shelf-laptop.away {
+  visibility: hidden;
+}
+
+.shelf-laptop .device.laptop {
+  display: block;
+  width: 250px;
+}
+
+.shelf-laptop .device .bezel {
+  display: block;
+  padding: 7px 7px 8px;
+  border-radius: 9px 9px 0 0;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+}
+
+.shelf-laptop .laptop .bezel::before {
+  top: 3px;
+  width: 3px;
+  height: 3px;
+}
+
+.shelf-laptop .laptop .screen {
+  display: block;
+}
+
+.shelf-laptop .laptop .base {
+  display: block;
+  height: 9px;
+  border-radius: 0 0 9px 9px;
+}
+
+.shelf-laptop .laptop .base::after {
+  height: 3px;
+}
+
+/* the screen glows a little brighter when you point at it */
+.mini-lib {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-content: center;
+  gap: 5px;
+  height: 100%;
+  padding: 10px;
+  background: radial-gradient(ellipse at 50% 0%, #2c3440, #14171c 75%);
+  filter: brightness(0.8);
+  transition: filter 0.3s ease;
+}
+
+.shelf-laptop:hover .mini-lib,
+.shelf-laptop:focus-visible .mini-lib {
+  filter: brightness(1.1);
+}
+
+.mini-lib img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+/* the handwritten note next to it */
+.shelf-hint {
+  margin-bottom: 42px;
+  color: #d9c7a8;
+  font-family: "Caveat", cursive;
+  font-size: 26px;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+/* ---------- the big laptop ---------- */
+.laptop-view {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  padding: 3vh 4vw;
+  background: rgba(10,8,6,0);
+  cursor: zoom-out;
+  transition: background 0.45s ease;
+}
+
+.laptop-view[hidden] {
+  display: none;
+}
+
+.laptop-view.show {
+  background: rgba(10,8,6,0.88);
+}
+
+.laptop-view .device.laptop {
+  /* as big as the window allows, keeping the 16:10 screen */
+  width: min(1080px, 92vw, calc((94vh - 60px) * 1.55));
+  cursor: default;
+  transition: transform 0.45s cubic-bezier(0.3,0.75,0.2,1);
+}
+
+.laptop-view .window-bar {
+  justify-content: flex-start;
+}
+
+.lib-title {
+  color: #9aa4ad;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* the game library inside the screen */
+.library {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px 28px;
+  background: linear-gradient(to bottom, #1d232b, #12151a);
+  color: #c9d2da;
+  scrollbar-width: thin;
+  scrollbar-color: #3a434d transparent;
+}
+
+.library h4 {
+  margin: 6px 0 14px;
+  color: #e8edf1;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.library h4 span {
+  margin-left: 6px;
+  color: #6c7782;
+  font-weight: 400;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 18px 16px;
+  margin-bottom: 26px;
+}
+
+.game {
+  margin: 0;
+}
+
+.game img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #222831;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.game:hover img {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.55), 0 0 0 2px rgba(255,214,0,0.55);
+}
+
+.game figcaption,
+.game .cap {
+  display: block;
+  margin-top: 8px;
+  color: #aeb8c1;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+/* phone games: rounded square app icons */
+.game-grid.icons {
+  grid-template-columns: repeat(auto-fill, 96px);
+}
+
+.game.is-icon img {
+  aspect-ratio: 1;
+  border-radius: 22%;
+}
+
+.game.is-icon figcaption {
+  text-align: center;
+}
+
+/* the Rusty Lake pile: three covers fanned out */
+.game.pile {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pile .stack {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+}
+
+.pile .stack img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  transform-origin: 50% 90%;
+}
+
+/* the two behind are a little smaller, so the fan stays inside its own column */
+.pile .stack img:nth-child(1) { transform: rotate(-5deg) scale(0.9); }
+.pile .stack img:nth-child(2) { transform: rotate(4deg) scale(0.9); }
+.pile .stack img:nth-child(3) { transform: none; }
+
+.pile:hover .stack img:nth-child(1) { transform: rotate(-8deg) scale(0.9); }
+.pile:hover .stack img:nth-child(2) { transform: rotate(7deg) scale(0.9); }
+.pile:hover .stack img:nth-child(3) { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.55), 0 0 0 2px rgba(255,214,0,0.55); }
+
+.pile .cap span {
+  color: #6c7782;
+}
+
+.lib-back {
+  margin: 0 0 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ffd600;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lib-back:hover {
+  text-decoration: underline;
+}
+
+.lv-close {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  color: #eee;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.3s ease, background 0.2s ease;
+}
+
+.laptop-view.show .lv-close {
+  opacity: 1;
+}
+
+.lv-close:hover {
+  background: rgba(255,255,255,0.18);
+}
+
+html.day .shelf-hint {
+  color: #6b5238;
+}
+
+@media (max-width: 900px) {
+  .bookcase {
+    --book-w: 64px;
+    --row: calc(var(--book-h) + 26px);
+    --plank: 10px;
+    padding: 0 12px;
+    border-width: 10px;
+    border-bottom-width: 12px;
+  }
+  .books {
+    column-gap: 8px;
+    margin: 0 -12px;
+    padding: 0 12px;
+  }
+  .shelf-bottom {
+    min-height: 150px;
+  }
+  .shelf-laptop .device.laptop {
+    width: 170px;
+  }
+  .mini-lib {
+    gap: 3px;
+    padding: 6px;
+  }
+  .shelf-hint {
+    margin-bottom: 26px;
+    font-size: 22px;
+  }
+  .library {
+    padding: 12px 14px 20px;
+  }
+  .game-grid {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 12px 10px;
+  }
+  .game-grid.icons {
+    grid-template-columns: repeat(auto-fill, 64px);
+  }
+  .game figcaption,
+  .game .cap {
+    font-size: 10px;
+  }
 }

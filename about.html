@@ -6,7 +6,7 @@
   <title>About · Emma Lai</title>
   <link href="https://fonts.cdnfonts.com/css/outfit" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
-  <link href="c.css?v=29" rel="stylesheet">
+  <link href="c.css?v=34" rel="stylesheet">
   <script>
     // day mode is set before the page draws, so it never flashes dark first
     if (sessionStorage.getItem("mode") === "day") document.documentElement.classList.add("day");
@@ -59,7 +59,7 @@
 
             <dl class="facts">
               <div><dt>Based in</dt><dd>Ontario, Canada</dd></div>
-              <div><dt>Into</dt><dd><span class="todo">hobby · hobby · hobby</span></dd></div>
+              <div><dt>Into</dt><dd>drawing · birding · crafts · games · anime &amp; manga</dd></div>
               <div><dt>Currently</dt><dd><span class="todo">learning / reading / listening to…</span></dd></div>
               <div><dt>Fun fact</dt><dd><span class="todo">something people don't know about you</span></dd></div>
             </dl>
@@ -68,13 +68,78 @@
       </div>
     </section>
 
-    <!-- ========== PHOTO WALL (the pictures are listed in wall.js) ========== -->
-    <section class="section wall-section" id="wall-section">
-      <p class="section-label"><b>02</b>Photo wall</p>
-
+    <!--
+      ========== PHOTO SECTIONS ==========
+      One section per folder in media/photos/. The pictures are listed in wall.js:
+      each one has group: "...", and hangs in the <div class="wall"> with the same data-group.
+      Replace the <span class="todo"> text with your own two sentences.
+    -->
+    <section class="section wall-section" id="drawing">
+      <p class="section-label"><b>02</b>Drawing</p>
       <div>
-        <h2>Things I've made,<br><em>places I've been.</em></h2>
-        <div class="wall" id="wall"></div>
+        <h2>Drawing</h2>
+        <p class="group-text"><span class="todo">Two sentences about drawing: what you like to draw, what you use, how long you've been doing it.</span></p>
+        <div class="wall" data-group="drawing"></div>
+      </div>
+    </section>
+
+    <section class="section wall-section" id="birding">
+      <p class="section-label"><b>03</b>Birding</p>
+      <div>
+        <h2>Birding</h2>
+        <p class="group-text"><span class="todo">Two sentences about birdwatching: how you got into it, your favourite bird, where you go.</span></p>
+        <div class="wall" data-group="birding"></div>
+      </div>
+    </section>
+
+    <section class="section wall-section" id="crafts">
+      <p class="section-label"><b>04</b>Crafts</p>
+      <div>
+        <h2>Crafts</h2>
+        <p class="group-text"><span class="todo">Two sentences about crafts: what you make, what you like about making things by hand.</span></p>
+        <div class="wall" data-group="crafts"></div>
+      </div>
+    </section>
+
+    <!-- ========== SHELF (the covers and games are listed in shelf.js) ========== -->
+    <section class="section wall-section" id="shelf">
+      <p class="section-label"><b>05</b>Anime, manga &amp; games</p>
+      <div>
+        <h2>Anime, manga &amp; games</h2>
+        <p class="group-text"><span class="todo">Two sentences about the stories and games you love.</span> Click the laptop to see what I play.</p>
+
+        <div class="bookcase">
+          <div class="books" id="books"></div>
+
+          <!-- bottom shelf: the laptop -->
+          <div class="shelf-bottom">
+            <button type="button" class="shelf-laptop" id="shelfLaptop" aria-label="Open the laptop to see my games">
+              <span class="device laptop">
+                <span class="bezel"><span class="screen"><span class="mini-lib"></span></span></span>
+                <span class="base"></span>
+              </span>
+            </button>
+            <span class="shelf-hint">← my games</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wall-section" id="ce">
+      <p class="section-label"><b>06</b>Computer engineering</p>
+      <div>
+        <h2>Computer engineering</h2>
+        <p class="group-text"><span class="todo">Two sentences about computer engineering: what got you interested, what you like about it.</span></p>
+        <div class="wall" data-group="ce"></div>
+      </div>
+    </section>
+
+    <section class="section wall-section" id="places">
+      <p class="section-label"><b>07</b>Places &amp; everyday</p>
+      <div>
+        <h2>Places &amp; everyday</h2>
+        <p class="group-text"><span class="todo">Two sentences about places you've been and everyday moments you like to keep.</span></p>
+        <div class="wall" data-group="places"></div>
       </div>
     </section>
   </main>
@@ -95,6 +160,24 @@
     </nav>
   </footer>
 
-  <script src="wall.js?v=2"></script>
+  <!-- the big laptop, opened from the shelf (click outside it, × or Esc to close) -->
+  <div class="laptop-view" id="laptopView" hidden>
+    <div class="device laptop">
+      <div class="bezel">
+        <div class="screen">
+          <div class="window-bar">
+            <span class="lights"><i></i><i></i><i></i></span>
+            <span class="lib-title">My games</span>
+          </div>
+          <div class="library"></div>
+        </div>
+      </div>
+      <div class="base"></div>
+    </div>
+    <button type="button" class="lv-close" aria-label="Close">×</button>
+  </div>
+
+  <script src="wall.js?v=4"></script>
+  <script src="shelf.js?v=4"></script>
 </body>
 </html>
