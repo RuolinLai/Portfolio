@@ -6,7 +6,7 @@
   <title>About · Emma Lai</title>
   <link href="https://fonts.cdnfonts.com/css/outfit" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
-  <link href="c.css?v=34" rel="stylesheet">
+  <link href="c.css?v=39" rel="stylesheet">
   <script>
     // day mode is set before the page draws, so it never flashes dark first
     if (sessionStorage.getItem("mode") === "day") document.documentElement.classList.add("day");
@@ -106,20 +106,21 @@
       <p class="section-label"><b>05</b>Anime, manga &amp; games</p>
       <div>
         <h2>Anime, manga &amp; games</h2>
-        <p class="group-text"><span class="todo">Two sentences about the stories and games you love.</span> Click the laptop to see what I play.</p>
+        <p class="group-text"><span class="todo">Two sentences about the stories and games you love.</span> Pull a book off the shelf, or open the laptop to see what I play.</p>
 
+        <!-- two shelves: shelf.js puts the books on them; the laptop stands at the end of the second -->
         <div class="bookcase">
-          <div class="books" id="books"></div>
-
-          <!-- bottom shelf: the laptop -->
-          <div class="shelf-bottom">
-            <button type="button" class="shelf-laptop" id="shelfLaptop" aria-label="Open the laptop to see my games">
-              <span class="device laptop">
-                <span class="bezel"><span class="screen"><span class="mini-lib"></span></span></span>
-                <span class="base"></span>
-              </span>
-            </button>
-            <span class="shelf-hint">← my games</span>
+          <div class="shelf"></div>
+          <div class="shelf">
+            <div class="laptop-slot">
+              <span class="shelf-hint">my games →</span>
+              <button type="button" class="shelf-laptop" id="shelfLaptop" aria-label="Open the laptop to see my games">
+                <span class="device laptop">
+                  <span class="bezel"><span class="screen"><span class="mini-lib"></span></span></span>
+                  <span class="base"></span>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -177,7 +178,13 @@
     <button type="button" class="lv-close" aria-label="Close">×</button>
   </div>
 
-  <script src="wall.js?v=4"></script>
-  <script src="shelf.js?v=4"></script>
+  <!-- a book taken off the shelf (click anywhere or press Esc to put it back) -->
+  <div class="book-view" id="bookView" hidden>
+    <div class="book-stage"></div>
+    <p class="book-view-title"></p>
+  </div>
+
+  <script src="wall.js?v=5"></script>
+  <script src="shelf.js?v=15"></script>
 </body>
 </html>

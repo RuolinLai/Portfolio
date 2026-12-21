@@ -141,7 +141,7 @@ function openBox(item) {
   showInBox(media, item.caption);
 }
 
-// shows any picture or video big; shelf.js uses it too
+// shows a picture or video big
 function showInBox(media, caption) {
   boxStage.innerHTML = "";
   boxStage.appendChild(media);

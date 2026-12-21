@@ -2491,19 +2491,20 @@ html:not(.day) body.lit #intro {
 
 /* =========================================================
    SHELF (about.html, built by shelf.js)
-   a wooden bookcase: anime & manga covers stand on the shelves,
-   and a laptop sits on the bottom one; click it and it zooms in to show my games
+   a wooden bookcase: anime & manga stand on two shelves, most showing their spines and a few
+   face-out; click one and it comes off the shelf in 3D. A laptop stands at the end of the
+   second shelf; click it and it zooms in to show my games
    ========================================================= */
 .bookcase {
-  --book-w: 92px;
-  --book-h: calc(var(--book-w) * 1.45);
-  --row: calc(var(--book-h) + 34px);  /* the space above each shelf board */
-  --plank: 14px;                      /* how thick a shelf board is */
+  /* --k scales everything on the shelves; smaller screens make it smaller (see the bottom) */
+  --k: 1;
+  --book-h: calc(190px * var(--k));   /* the tallest book */
+  --head: calc(30px * var(--k));      /* room above the books */
+  --plank: calc(14px * var(--k));     /* how thick a shelf board is */
   --wood: #7a5536;
   --wood-light: #9a6f49;
   --wood-dark: #4f3520;
   margin-top: 8px;
-  padding: 0 22px;
   border: 14px solid var(--wood);
   border-bottom-width: 18px;
   border-radius: 6px;
@@ -2514,40 +2515,113 @@ html:not(.day) body.lit #intro {
     0 24px 48px rgba(0,0,0,0.4);
 }
 
-/* the shelf boards are drawn behind the rows: one board at the bottom of every row */
-.books {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--book-w), 1fr));
-  grid-auto-rows: calc(var(--row) + var(--plank));
-  column-gap: 12px;
-  align-items: end;
-  justify-items: center;
-  margin: 0 -22px;
-  padding: 0 22px;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 var(--row),
-    var(--wood-light) var(--row) calc(var(--row) + 3px),
-    var(--wood) calc(var(--row) + 3px) calc(var(--row) + var(--plank) - 3px),
-    var(--wood-dark) calc(var(--row) + var(--plank) - 3px) calc(var(--row) + var(--plank))
-  );
+/* one shelf: a row of books standing on a board.
+   Too narrow for all of them? It scrolls sideways, like running a finger along a real shelf. */
+.shelf {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(3px * var(--k));
+  height: calc(var(--head) + var(--book-h) + var(--plank));
+  padding: var(--head) calc(22px * var(--k)) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  border-bottom: var(--plank) solid transparent;
+  border-image: linear-gradient(to bottom, var(--wood-light) 0 20%, var(--wood) 20% 80%, var(--wood-dark) 80%) 1;
+}
+
+.shelf::-webkit-scrollbar {
+  display: none;
 }
 
 .book {
   position: relative;
-  width: var(--book-w);
-  height: var(--book-h);
-  margin-bottom: var(--plank); /* stand on the board, not in it */
+  flex-shrink: 0;
   padding: 0;
   border: none;
-  border-radius: 1px 3px 3px 1px;
-  background: #2a2119;
-  box-shadow: 3px 0 6px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(0,0,0,0.3);
-  cursor: zoom-in;
-  transition: transform 0.3s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.3s ease;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.2,0.8,0.2,1);
 }
 
-.book img {
+.book:hover,
+.book:focus-visible {
+  transform: translateY(calc(-8px * var(--k)));
+  outline: none;
+}
+
+.book:focus-visible .spine,
+.book:focus-visible img {
+  outline: 2px solid #ffd600;
+  outline-offset: 2px;
+}
+
+/* while it's off the shelf, there's a gap where it was */
+.book.away {
+  visibility: hidden;
+}
+
+/* ---------- a book showing its spine ---------- */
+.book.spine-out {
+  width: calc(var(--sw) * 1px * var(--k));
+  height: calc(var(--book-h) * var(--hf));
+}
+
+/* the spine: its colour, rounded with light and shade, two thin bands near the top and bottom */
+.spine {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px 2px 1px 1px;
+  background-color: var(--c);
+  background-image: linear-gradient(to right,
+    rgba(0,0,0,0.32), rgba(255,255,255,0.16) 22%, rgba(255,255,255,0) 48%,
+    rgba(0,0,0,0.08) 75%, rgba(0,0,0,0.38));
+  box-shadow: 1px 0 2px rgba(0,0,0,0.45);
+  color: var(--ink);
+}
+
+.spine::before,
+.spine::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4%;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.4;
+}
+
+.spine::before { top: 5%; }
+.spine::after { bottom: 5%; }
+
+/* the title, written down the spine (long ones take two or three columns) */
+.spine-title {
+  max-height: 76%;
+  overflow: hidden;
+  font-size: calc(10.5px * var(--k));
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-align: center;
+  writing-mode: vertical-rl;
+}
+
+/* ---------- a book standing face-out ---------- */
+.book.face-out {
+  width: calc(130px * var(--k));
+  height: calc(var(--book-h) * 0.97);
+  margin: 0 calc(10px * var(--k));
+  border-radius: 1px 3px 3px 1px;
+  box-shadow: 4px 2px 10px rgba(0,0,0,0.55);
+}
+
+.book.face-out img {
   display: block;
   width: 100%;
   height: 100%;
@@ -2555,60 +2629,47 @@ html:not(.day) body.lit #intro {
   border-radius: inherit;
 }
 
-/* the spine: a crease down the left edge, so it reads as a book and not a card */
-.book::before {
+/* the spine's crease down the left edge of the cover */
+.book.face-out::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: 8px;
-  border-radius: 1px 0 0 1px;
-  background: linear-gradient(to right, rgba(0,0,0,0.45), rgba(255,255,255,0.18) 45%, rgba(0,0,0,0.12) 70%, transparent);
+  width: 9px;
+  background: linear-gradient(to right, rgba(0,0,0,0.45), rgba(255,255,255,0.2) 45%, rgba(0,0,0,0.12) 70%, transparent);
   pointer-events: none;
 }
 
-/* hovering pulls the book up a little, and shows its title */
-.book:hover,
-.book:focus-visible {
-  z-index: 3;
-  transform: translateY(-10px);
-  box-shadow: 4px 10px 16px rgba(0,0,0,0.5);
-  outline: none;
-}
-
+/* its title, on a strip across the bottom of the cover when you point at it */
 .book-title {
   position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  width: max-content;
-  max-width: 190px;
-  padding: 5px 9px;
-  border-radius: 4px;
-  background: #fbf8f2;
-  color: #2b241c;
-  font-size: 12px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 8px 8px;
+  background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+  color: #fff;
+  font-size: calc(12px * var(--k));
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
   opacity: 0;
-  transform: translate(-50%, 4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.2s ease;
   pointer-events: none;
 }
 
 .book:hover .book-title,
 .book:focus-visible .book-title {
   opacity: 1;
-  transform: translate(-50%, 0);
 }
 
-/* ---------- the bottom shelf, with the laptop ---------- */
-.shelf-bottom {
+/* ---------- the laptop, at the end of the second shelf ---------- */
+.laptop-slot {
   display: flex;
   align-items: flex-end;
-  gap: 22px;
-  min-height: 210px;
-  padding: 24px 8px 0;
+  gap: calc(14px * var(--k));
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: calc(24px * var(--k));
 }
 
 .shelf-laptop {
@@ -2632,18 +2693,18 @@ html:not(.day) body.lit #intro {
 
 .shelf-laptop .device.laptop {
   display: block;
-  width: 250px;
+  width: calc(230px * var(--k));
 }
 
 .shelf-laptop .device .bezel {
   display: block;
-  padding: 7px 7px 8px;
+  padding: 6px 6px 7px;
   border-radius: 9px 9px 0 0;
   box-shadow: 0 10px 20px rgba(0,0,0,0.5);
 }
 
 .shelf-laptop .laptop .bezel::before {
-  top: 3px;
+  top: 2px;
   width: 3px;
   height: 3px;
 }
@@ -2689,12 +2750,229 @@ html:not(.day) body.lit #intro {
 
 /* the handwritten note next to it */
 .shelf-hint {
-  margin-bottom: 42px;
+  margin-bottom: calc(46px * var(--k));
   color: #d9c7a8;
   font-family: "Caveat", cursive;
-  font-size: 26px;
+  font-size: calc(24px * var(--k));
+  white-space: nowrap;
   transform: rotate(-4deg);
   pointer-events: none;
+}
+
+/* ---------- a book taken off the shelf (built by shelf.js) ---------- */
+.book-view {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: rgba(10,8,6,0);
+  cursor: zoom-out;
+  transition: background 0.5s ease;
+}
+
+.book-view[hidden] {
+  display: none;
+}
+
+.book-view.show {
+  background: rgba(10,8,6,0.85);
+}
+
+/* the book opens in the middle of this; it gives the 3D its depth */
+.book-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: min(70vh, 620px);
+  perspective: 1800px;
+}
+
+.book-view-title {
+  color: #eee;
+  font-family: "Caveat", cursive;
+  font-size: 28px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.book-view.show .book-view-title {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.6s;
+}
+
+/* a box: --w wide, --h tall, --d thick. Each side is moved out from the middle to its place */
+.book3d {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+
+.book3d .side {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+.book3d .front {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px 6px 6px 2px;
+  background: var(--c);
+  box-shadow: inset 4px 0 10px rgba(0,0,0,0.35);
+  transform: translateZ(calc(var(--d) / 2));
+}
+
+.book3d .front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the crease along the spine, on the cover */
+.book3d .front::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5%;
+  background: linear-gradient(to right, rgba(0,0,0,0.4), rgba(255,255,255,0.22) 45%, rgba(0,0,0,0.1) 75%, transparent);
+}
+
+.book3d .back {
+  inset: 0;
+  border-radius: 6px 2px 2px 6px;
+  background: var(--c);
+  filter: brightness(0.6);
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+}
+
+.book3d .spine-side {
+  top: 0;
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: var(--h);
+  border-radius: 3px;
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+
+.book3d .spine-side .spine-title {
+  font-size: inherit;
+}
+
+/* the paper edges: right side, top and bottom */
+.book3d .pages {
+  top: 2%;
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: 96%;
+  background: repeating-linear-gradient(to right, #f1ead9 0 2px, #d9cfb8 2px 3px);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 3px));
+}
+
+.book3d .top,
+.book3d .bottom {
+  left: 1%;
+  top: calc(50% - var(--d) / 2);
+  width: 97%;
+  height: var(--d);
+  background: repeating-linear-gradient(to bottom, #f1ead9 0 2px, #d9cfb8 2px 3px);
+}
+
+.book3d .top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 2px)); }
+.book3d .bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 2px)); }
+
+/* the 3D book and the flat book that opens (shelf.js swaps them) share the middle of the stage */
+.book-stage > * {
+  grid-area: 1 / 1;
+}
+
+.book-move {
+  transform-style: preserve-3d;
+}
+
+/* ---------- a book opening to a two-page picture ----------
+   the cover is a leaf hinged on its left edge (the spine): it turns over to the left,
+   showing the left half of the picture on its inside; the right half is the page under it */
+.open-book {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.open-book .sheet,
+.open-book .leaf,
+.open-book .leaf-front {
+  position: absolute;
+  inset: 0;
+}
+
+.open-book .right-page {
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.55);
+}
+
+.open-book .leaf {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.open-book .leaf-front,
+.open-book .leaf-back {
+  backface-visibility: hidden;
+}
+
+.open-book .leaf-front {
+  overflow: hidden;
+  border-radius: 2px 6px 6px 2px;
+}
+
+.open-book .leaf-front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the same crease along the spine as on the 3D book's cover */
+.open-book .leaf-front::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5%;
+  background: linear-gradient(to right, rgba(0,0,0,0.4), rgba(255,255,255,0.22) 45%, rgba(0,0,0,0.1) 75%, transparent);
+}
+
+.open-book .leaf-back {
+  border-radius: 4px 0 0 4px;
+  transform: rotateY(180deg);
+}
+
+/* the fold in the middle: both pages darken a little towards it */
+.open-book .right-page::after,
+.open-book .leaf-back::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9%;
+  pointer-events: none;
+}
+
+.open-book .right-page::after {
+  left: 0;
+  background: linear-gradient(to right, rgba(0,0,0,0.28), rgba(0,0,0,0.06) 60%, transparent);
+}
+
+.open-book .leaf-back::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(0,0,0,0.28), rgba(0,0,0,0.06) 60%, transparent);
 }
 
 /* ---------- the big laptop ---------- */
@@ -2892,33 +3170,24 @@ html.day .shelf-hint {
   color: #6b5238;
 }
 
+/* smaller screens: everything on the shelves a bit smaller */
+@media (max-width: 1250px) {
+  .bookcase { --k: 0.88; }
+}
+
+@media (max-width: 1100px) {
+  .bookcase { --k: 0.8; }
+}
+
 @media (max-width: 900px) {
   .bookcase {
-    --book-w: 64px;
-    --row: calc(var(--book-h) + 26px);
-    --plank: 10px;
-    padding: 0 12px;
+    --k: 0.72;
     border-width: 10px;
     border-bottom-width: 12px;
-  }
-  .books {
-    column-gap: 8px;
-    margin: 0 -12px;
-    padding: 0 12px;
-  }
-  .shelf-bottom {
-    min-height: 150px;
-  }
-  .shelf-laptop .device.laptop {
-    width: 170px;
   }
   .mini-lib {
     gap: 3px;
     padding: 6px;
-  }
-  .shelf-hint {
-    margin-bottom: 26px;
-    font-size: 22px;
   }
   .library {
     padding: 12px 14px 20px;
